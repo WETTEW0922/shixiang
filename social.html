@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社交工坊 · 拾相</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+/* ---------- Tab 组 ---------- */
+.tab-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:34px 0 10px}
+.panel{display:none;margin-top:30px}
+.panel.show{display:block;animation:panelin .55s cubic-bezier(.2,.8,.25,1)}
+@keyframes panelin{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* ---------- 照片选择池 ---------- */
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin:20px 0}
+.pool-item{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;border:2px solid transparent;
+  transition:transform .35s,border-color .3s;background:#14123a}
+.pool-item:hover{transform:translateY(-4px)}
+.pool-item.sel{border-color:var(--rose);box-shadow:0 0 18px rgba(240,171,252,.5)}
+.pool-item.sel::after{content:'✓';position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;
+  background:var(--rose);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(240,171,252,.9)}
+.pool-item img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pool-item .pi-name{font-size:10px;color:var(--ink-faint);padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pool-hint{font-size:13px;color:var(--ink-dim)}
+.pool-hint b{color:var(--rose);font-family:var(--latin);font-style:italic;font-size:16px}
+
+/* ---------- 通用工具卡 ---------- */
+.tool-head{display:flex;align-items:center;gap:16px;margin-bottom:6px;flex-wrap:wrap}
+.tool-head .icon{width:56px;height:56px;border-radius:18px;font-size:26px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(140deg,rgba(139,92,246,.32),rgba(240,171,252,.2));
+  border:1px solid var(--glass-brd);animation:bob1 5.8s ease-in-out infinite}
+.tool-head h3{font-family:var(--serif);font-size:21px;color:#f1ecff;font-weight:700;letter-spacing:.06em}
+.tool-head h3 em{font-family:var(--latin);font-style:italic;font-size:12.5px;color:var(--lilac);margin-left:10px;letter-spacing:.12em}
+.tool-desc{font-size:13.5px;color:var(--ink-dim);margin:6px 0 4px}
+.result-zone{margin-top:26px;display:none}
+.result-zone.show{display:block;animation:panelin .6s ease}
+
+/* ---------- 废片成精 ---------- */
+.elem-chips{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.elem-chips span{padding:6px 15px;border-radius:99px;font-size:12.5px;color:var(--lavender);
+  border:1px solid var(--glass-brd);background:rgba(139,92,246,.14);animation:itemin .5s ease}
+@keyframes itemin{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.story{padding:30px 32px}
+.story .scene{display:flex;gap:18px;padding:18px 0;border-bottom:1px dashed rgba(167,139,250,.2);align-items:flex-start}
+.story .scene:last-child{border:none}
+.story .scene img{width:110px;height:82px;object-fit:cover;border-radius:12px;border:1px solid var(--glass-brd-hi);flex:none}
+.story .scene .sc-no{font-family:var(--latin);font-style:italic;color:var(--rose);font-size:15px}
+.story .scene .sc-cap{font-family:var(--serif);font-size:15.5px;color:#f1ecff;margin:2px 0 6px;font-weight:700}
+.story .scene .sc-txt{font-size:13.5px;color:var(--ink-dim);min-height:22px}
+.story-end{margin-top:18px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:var(--rose);display:inline-block;
+  box-shadow:0 0 10px var(--rose);animation:pulse 1.4s ease-in-out infinite}
+
+/* ---------- 赛博斗图 ---------- */
+.meme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.meme-card{padding:16px;text-align:center;position:relative;animation:itemin .5s ease}
+.meme-card .meme-img{position:relative;display:inline-block}
+.meme-card img{width:150px;height:150px;object-fit:cover;border-radius:50%;border:3px solid var(--glass-brd-hi)}
+.meme-card .meme-txt{margin-top:12px;font-family:var(--serif);font-weight:700;font-size:15px;color:#ffd9a0;
+  text-shadow:0 0 14px rgba(255,217,160,.5);line-height:1.6}
+.wiggle{animation:wiggle 2.6s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.shaky{animation:shaky .5s linear infinite}
+@keyframes shaky{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,2px)}}
+.bouncy{animation:bouncy 1.8s ease-in-out infinite}
+@keyframes bouncy{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}60%{transform:scale(.96)}}
+.spinny{animation:spinny 5s linear infinite}
+@keyframes spinny{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.jelly{animation:jelly 2.2s ease-in-out infinite}
+@keyframes jelly{0%,100%{transform:scale(1,1)}30%{transform:scale(1.08,.92)}55%{transform:scale(.94,1.06)}75%{transform:scale(1.03,.97)}}
+.cutout-stage{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.cutout-frame{position:relative;padding:14px;border-radius:18px;border:1px solid var(--glass-brd-hi);background:rgba(167,139,250,.06)}
+.scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--mint),transparent);
+  animation:cutscan 1.5s ease-in-out infinite;top:0}
+@keyframes cutscan{0%{top:0}50%{top:calc(100% - 2px)}100%{top:0}}
+
+/* ---------- 盲盒社交 ---------- */
+.mbti-card{
+  max-width:360px;margin:0 auto;padding:28px 24px;border-radius:22px;text-align:center;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#2c2060,#171240);border:1px solid var(--glass-brd-hi);
+  box-shadow:0 24px 60px -18px rgba(110,60,220,.8);animation:cardpop .6s cubic-bezier(.2,.8,.25,1)}
+@keyframes cardpop{from{opacity:0;transform:scale(.85) rotate(-2deg)}to{opacity:1;transform:none}}
+.mbti-card::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(300px 160px at 50% -10%,rgba(240,171,252,.25),transparent 70%)}
+.mbti-card img{width:130px;height:130px;border-radius:50%;object-fit:cover;border:3px solid var(--rose);
+  box-shadow:0 0 26px rgba(240,171,252,.7);position:relative}
+.mbti-type{font-family:var(--latin);font-size:34px;font-weight:600;color:#fff;letter-spacing:.14em;margin:14px 0 2px;position:relative}
+.mbti-name{font-family:var(--serif);font-size:16px;color:var(--rose);font-weight:700;position:relative}
+.mbti-elems{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0;position:relative}
+.mbti-elems span{font-size:11.5px;padding:4px 12px;border-radius:99px;color:#fff;
+  background:rgba(139,92,246,.3);border:1px solid var(--glass-brd)}
+.mbti-bio{font-size:13px;color:var(--ink-dim);line-height:1.8;position:relative}
+.mbti-no{position:absolute;bottom:8px;right:14px;font-size:10px;color:var(--ink-faint);letter-spacing:.14em}
+.match-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+@media(max-width:640px){.match-row{grid-template-columns:1fr}}
+.match-card{padding:16px;text-align:center;border-radius:16px;background:rgba(167,139,250,.07);
+  border:1px solid var(--glass-brd);animation:itemin .6s ease}
+.match-card .mc-type{font-family:var(--latin);font-size:20px;color:var(--rose);font-weight:600}
+.match-card .mc-score{font-size:12px;color:var(--ok);margin-top:4px}
+.match-card p{font-size:12px;color:var(--ink-dim);margin-top:6px}
+
+/* ---------- 朋友圈助理 ---------- */
+.persona-row{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.wm-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;margin-top:26px}
+@media(max-width:860px){.wm-grid{grid-template-columns:1fr}}
+.wm-canvas-wrap{text-align:center}
+.wm-canvas-wrap canvas{max-width:100%;border-radius:16px;border:1px solid var(--glass-brd-hi);
+  box-shadow:0 20px 50px -18px rgba(110,60,220,.7)}
+.wm-copy{padding:24px 26px}
+.wm-copy .wc-text{font-family:var(--serif);font-size:15px;line-height:2;color:#f1ecff;white-space:pre-wrap;min-height:80px}
+.wc-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.wc-tags span{font-size:11.5px;color:var(--sky);border:1px solid rgba(96,165,250,.35);padding:3px 11px;border-radius:99px}
+
+/* ---------- 数字回忆录 ---------- */
+.diary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
+@media(max-width:860px){.diary-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.diary-grid{grid-template-columns:1fr}}
+.diary-card{padding:18px;border-radius:18px;background:linear-gradient(160deg,rgba(44,32,96,.8),rgba(23,18,64,.9));
+  border:1px solid var(--glass-brd);position:relative;overflow:hidden;animation:itemin .6s ease}
+.diary-card img{width:100%;height:130px;object-fit:cover;border-radius:12px}
+.diary-card .d-date{font-family:var(--latin);font-style:italic;font-size:13px;color:var(--gold);margin:10px 0 4px}
+.diary-card .d-note{font-family:var(--serif);font-size:14px;color:#f1ecff;line-height:1.8}
+.diary-card .d-tape{position:absolute;top:-6px;left:50%;transform:translateX(-50%) rotate(-3deg);
+  width:76px;height:16px;background:rgba(240,171,252,.4);border-radius:2px}
+/* 回忆短片 */
+.film-mask .film{
+  width:min(760px,94vw);border-radius:20px;overflow:hidden;position:relative;background:#0b0a24;border:1px solid var(--glass-brd-hi)}
+.film img{width:100%;height:56vh;object-fit:cover;animation:kenburns 4.8s ease both}
+@keyframes kenburns{from{transform:scale(1) translate(0,0);opacity:.4}20%{opacity:1}to{transform:scale(1.14) translate(-2%, -2%);opacity:1}}
+.film .f-cap{position:absolute;bottom:56px;left:0;right:0;text-align:center;font-family:var(--serif);
+  font-size:19px;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.8);letter-spacing:.1em;animation:capin .9s ease both}
+@keyframes capin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.film .f-prog{position:absolute;bottom:0;left:0;height:4px;background:linear-gradient(90deg,var(--violet),var(--rose));
+  transition:width .3s linear}
+.film .f-note{position:absolute;top:16px;right:18px;font-size:22px;animation:bob1 3s ease-in-out infinite}
+.film .f-stop{position:absolute;top:14px;left:16px;padding:6px 16px;border-radius:99px;font-size:12px;
+  background:rgba(10,8,36,.7);border:1px solid var(--glass-brd-hi);color:#fff}
+
+/* ---------- 移动端（手机竖屏形态） ---------- */
+@media(max-width:600px){
+  .tab-row{gap:8px;margin:26px 0 6px}
+  .tab-row .btn-mini{padding:8px 14px;font-size:12.5px}
+  .tool-head h3{font-size:18px}
+  .tool-head .icon{width:46px;height:46px;font-size:22px}
+  .pool{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+  .meme-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .meme-card img{width:118px;height:118px}
+  .story{padding:22px 16px}
+  .story .scene{gap:12px}
+  .story .scene img{width:88px;height:66px}
+  .cutout-stage{gap:14px}
+  .mbti-card{padding:24px 16px}
+  .wm-copy{padding:18px 14px}
+  .film img{height:44vh}
+  .film .f-cap{font-size:15px;bottom:48px}
+}
+</style>
+</head>
+<body data-page="social">
+<header id="site-nav"></header>
+
+<main>
+  <div class="page-head">
+    <div class="wrap">
+      <div class="page-art reveal">
+        <svg viewBox="0 0 220 150" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="so-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0abfc"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+          </defs>
+          <g class="a-f1">
+            <rect x="24" y="40" width="100" height="52" rx="20" fill="rgba(139,92,246,.18)" stroke="url(#so-g)" stroke-width="2.4"/>
+            <path d="M44 88 l-12 16 l18 -6" fill="rgba(139,92,246,.18)" stroke="url(#so-g)" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="52" cy="66" r="3" fill="#c9b8ff"/><circle cx="66" cy="66" r="3" fill="#c9b8ff"/><circle cx="80" cy="66" r="3" fill="#c9b8ff"/>
+          </g>
+          <g class="a-f2">
+            <rect x="108" y="22" width="88" height="48" rx="18" fill="rgba(240,171,252,.15)" stroke="url(#so-g)" stroke-width="2.4"/>
+            <path d="M176 70 l14 16 l-20 -6" fill="rgba(240,171,252,.15)" stroke="url(#so-g)" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M132 46 c6 6 18 6 24 0 c6 6 18 6 24 0" stroke="#ffd9a0" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g class="a-f3"><g transform="translate(124,96) scale(1.15)"><path d="M12 21s-6.7-4.35-9.33-8.11C.4 9.6 1.98 5.5 5.5 5.5c2 0 3.7 1.2 4.5 2.9.8-1.7 2.5-2.9 4.5-2.9 3.52 0 5.1 4.1 2.83 7.39C18.7 16.65 12 21 12 21z" fill="#f0abfc"/></g></g>
+          <circle cx="20" cy="22" r="2.4" fill="#ffd9a0" class="a-spark"/>
+          <circle cx="206" cy="60" r="2.2" fill="#c9b8ff" class="a-spark2"/>
+          <circle cx="182" cy="14" r="2" fill="#60a5fa" class="a-spark"/>
+        </svg>
+      </div>
+      <span class="hero-badge reveal"><span class="dot"></span>社交工坊 · 五件叙事化加工神器</span>
+      <h2 class="title reveal d1">不敢发、发不出、舍不得删的照片<br>都有第二次生命</h2>
+      <p class="sub reveal d2" style="margin:0 auto">针对废片、丑照与日常碎片，让 AI 替你排版、编故事、造表情、做手账。以下全部为可操作演示。</p>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-bottom:60px">
+    <div class="tab-row reveal" id="tabs">
+      <button class="btn-mini on" data-tab="reborn">🎬 废片成精</button>
+      <button class="btn-mini" data-tab="meme">😹 赛博斗图</button>
+      <button class="btn-mini" data-tab="mbti">🎴 盲盒社交</button>
+      <button class="btn-mini" data-tab="post">✍️ 朋友圈助理</button>
+      <button class="btn-mini" data-tab="memoir">📔 数字回忆录</button>
+    </div>
+
+    <!-- ============ Tab 1 废片成精 ============ -->
+    <div class="panel show glass" id="panel-reborn" style="padding:32px 34px">
+      <div class="tool-head"><span class="icon">🎬</span>
+        <h3>废片成精<em>Reborn as Stories</em></h3></div>
+      <p class="tool-desc">挑 3-5 张毫不相关的生活照——食堂、落叶、赶早八的黑眼圈——AI 自动提取元素，炼成一段脚本。支持真人语音配音。</p>
+      <div class="toolbar">
+        <button class="btn-mini" id="rb-upload">上传照片</button>
+        <input type="file" id="rb-file" accept="image/*" multiple hidden>
+        <span class="pool-hint">已选 <b id="rb-count">0</b> 张（至少 3 张）</span>
+      </div>
+      <div class="pool" id="rb-pool"></div>
+      <div class="toolbar">
+        <button class="btn-main" id="rb-run" disabled>让废片成精 ✦</button>
+      </div>
+      <div class="result-zone" id="rb-result">
+        <div class="center"><span class="chip">✦ AI 已提取叙事元素</span> <span id="rb-badge"></span>
+          <div class="elem-chips" id="rb-elems"></div></div>
+        <div class="story" id="rb-story"></div>
+        <div class="story-end">
+          <button class="btn-mini" id="rb-voice">🎙️ 开始语音配音</button>
+          <button class="btn-ghost" id="rb-download">导出脚本 TXT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Tab 2 赛博斗图 ============ -->
+    <div class="panel glass" id="panel-meme" style="padding:32px 34px">
+      <div class="tool-head"><span class="icon">😹</span>
+        <h3>赛博斗图神器<em>Meme Forge</em></h3></div>
+      <p class="tool-desc">上传一张搞笑抓拍，AI 自动抠图并结合热梗，一键生成 5 个动态专属表情包，可保存为 PNG。</p>
+      <div class="toolbar">
+        <button class="btn-mini" id="mm-upload">上传照片</button>
+        <input type="file" id="mm-file" accept="image/*" hidden>
+      </div>
+      <div class="pool" id="mm-pool" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))"></div>
+      <div class="toolbar"><button class="btn-main" id="mm-run" disabled>炼制表情包 ✦</button></div>
+      <div class="result-zone" id="mm-result">
+        <div class="center" id="mm-badge" style="margin-bottom:14px"></div>
+        <div class="cutout-stage" id="mm-cutout"></div>
+        <div class="meme-grid" id="mm-grid" style="margin-top:24px"></div>
+      </div>
+    </div>
+
+    <!-- ============ Tab 3 盲盒社交 ============ -->
+    <div class="panel glass" id="panel-mbti" style="padding:32px 34px">
+      <div class="tool-head"><span class="icon">🎴</span>
+        <h3>盲盒社交<em>Cyber MBTI</em></h3></div>
+      <p class="tool-desc">不露脸也能交朋友。AI 从照片提取「环境元素」——桌面的手办、正在读的书，炼成一张赛博 MBTI 卡片替代真实照片，并模拟匿名匹配。</p>
+      <div class="pool" id="mb-pool" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))"></div>
+      <div class="toolbar"><button class="btn-main" id="mb-run" disabled>抽取我的赛博人格卡 ✦</button></div>
+      <div class="result-zone" id="mb-result">
+        <div class="center" id="mb-badge" style="margin-bottom:16px"></div>
+        <div id="mb-card"></div>
+        <div class="center" style="margin-top:22px">
+          <button class="btn-mini" id="mb-reroll">🎲 重新抽取</button>
+          <button class="btn-mini" id="mb-save">保存卡片 PNG</button>
+        </div>
+        <div class="match-row" id="mb-match"></div>
+      </div>
+    </div>
+
+    <!-- ============ Tab 4 朋友圈助理 ============ -->
+    <div class="panel glass" id="panel-post" style="padding:32px 34px">
+      <div class="tool-head"><span class="icon">✍️</span>
+        <h3>AI 朋友圈助理<em>Light Touch</em></h3></div>
+      <p class="tool-desc">不做重度生图，只做轻量排版与文案。选 2-4 张照片与你的社交人设，生成小红书审美拼图 + 高情绪价值文案，一键直达剪贴板。</p>
+      <div class="toolbar">
+        <button class="btn-mini" id="wp-upload">上传照片</button>
+        <input type="file" id="wp-file" accept="image/*" multiple hidden>
+        <span class="pool-hint">已选 <b id="wp-count">0</b> 张（2-4 张效果最佳）</span>
+      </div>
+      <div class="pool" id="wp-pool"></div>
+      <div class="tool-desc" style="margin-top:8px">选择你的人设：</div>
+      <div class="persona-row" id="wp-personas"></div>
+      <div class="toolbar"><button class="btn-main" id="wp-run" disabled>生成排版与文案 ✦</button></div>
+      <div class="result-zone" id="wp-result">
+        <div class="wm-grid">
+          <div class="wm-canvas-wrap"><canvas id="wp-canvas" width="900" height="1200"></canvas><br>
+            <button class="btn-mini" id="wp-dl" style="margin-top:14px">保存拼图 PNG</button></div>
+          <div class="wm-copy glass">
+            <span class="chip">✦ AI 文案（一键直达剪贴板）</span> <span id="wc-badge"></span>
+            <div class="wc-text" id="wc-text" style="margin-top:14px"></div>
+            <div class="wc-tags" id="wc-tags"></div>
+            <div class="toolbar" style="margin-top:20px">
+              <button class="btn-main" id="wc-copy">复制文案 → 去发布</button>
+              <button class="btn-mini" id="wc-reroll">换一版文案</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Tab 5 数字回忆录 ============ -->
+    <div class="panel glass" id="panel-memoir" style="padding:32px 34px">
+      <div class="tool-head"><span class="icon">📔</span>
+        <h3>个人数字回忆录<em>Memory Loop</em></h3></div>
+      <p class="tool-desc">以周 / 月为单位，自动抓取相册高光时刻——结合地点、微笑程度与聊天热词，生成赛博手账与带字幕的回忆短片。</p>
+      <div class="toolbar">
+        <button class="btn-mini on" data-span="week">本周</button>
+        <button class="btn-mini" data-span="month">本月</button>
+        <button class="btn-main" id="mr-run" style="margin-left:8px">生成回忆录 ✦</button>
+      </div>
+      <div class="result-zone" id="mr-result">
+        <div class="center"><span class="chip" id="mr-title">✦ 本周高光时刻</span> <span id="mr-badge"></span></div>
+        <div class="diary-grid" id="mr-diary"></div>
+        <div class="center" style="margin-top:26px">
+          <button class="btn-main" id="mr-film">▶ 播放回忆短片</button>
+          <button class="btn-mini" id="mr-export">导出手账 JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a href="knowledge.html"><div class="pn-label">← Prev</div><div class="pn-title">AI 知识库 · 赛博显微镜</div></a>
+    <a class="next" href="gallery.html"><div class="pn-label">Next →</div><div class="pn-title">图片集 · 收藏与配文</div></a>
+  </div>
+</main>
+
+<footer>
+  <p>拾相 · AI 智能相册管家 — 社交工坊</p>
+  <p class="latin">Every Ugly Photo Is Future Social Currency</p>
+</footer>
+
+<script src="assets/app.js"></script>
+<script src="assets/ai.js"></script>
+<script src="assets/assistant.js"></script>
+<script>
+(function(){
+  XIANG.init('social');
+  const $=id=>document.getElementById(id);
+  const photos=XIANG.loadPhotos();
+  let uploadSeq=0;
+
+  /* ---------- 中央大模型网关辅助 ---------- */
+  function badgeHtml(r){
+    const b=XIANG.AI&&XIANG.AI.badge(r);
+    return b?`<span class="tagchip">${b}</span>`:'';
+  }
+  function fallbackToast(r){
+    if(r&&r.fallback) XIANG.toast('个人模型调用失败，已回退内置体验模型');
+  }
+
+  /* ---------- Tab 切换 ---------- */
+  document.querySelectorAll('#tabs .btn-mini').forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll('#tabs .btn-mini').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+      $('panel-'+btn.dataset.tab).classList.add('show');
+    };
+  });
+
+  /* ---------- 照片池构建 ---------- */
+  function buildPool(el, filter, multi, onPick){
+    const list=photos.filter(filter);
+    el.innerHTML='';
+    const sel=new Set();
+    if(!list.length){
+      el.innerHTML='<p class="pool-hint" style="grid-column:1/-1;padding:6px 2px">还没有可选照片 · 点击上方「上传照片」添加你自己的照片</p>';
+      return sel;
+    }
+    list.forEach(p=>{
+      const d=document.createElement('div'); d.className='pool-item';
+      d.innerHTML=`<img src="${p.url}" alt=""><div class="pi-name">${p.name}</div>`;
+      d.onclick=()=>{
+        if(multi){ d.classList.toggle('sel'); d.classList.contains('sel')?sel.add(p):sel.delete(p); }
+        else{
+          el.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+          d.classList.add('sel'); sel.clear(); sel.add(p);
+        }
+        onPick(Array.from(sel));
+      };
+      el.appendChild(d);
+    });
+    return sel;
+  }
+  function addUploads(files, cb){
+    XIANG.readFiles(files, async arr=>{
+      if(!arr.length){ XIANG.toast('未检测到图片'); cb&&cb([]); return; }
+      const list = await XIANG.preScreen(arr);
+      const blur=list.filter(p=>p.local.flag==='blurry').length;
+      const dup=list.filter(p=>p.local.flag==='duplicate').length;
+      list.forEach(p=>{
+        p.cat=XIANG.classify(p); p.tags=['新导入']; p.id='up'+(++uploadSeq)+Date.now();
+        p.junk=(p.local.flag==='blurry'||p.local.flag==='duplicate');
+        photos.unshift(p);
+      });
+      XIANG.savePhotos(photos);
+      cb(list);
+      XIANG.toast('本地预筛完成 · 模糊 '+blur+' 张 · 重复 '+dup+' 张');
+    });
+  }
+
+  /* ============================================================
+     Tab 1 废片成精
+     ============================================================ */
+  let rbSel=[];
+  buildPool($('rb-pool'), p=>p.cat==='life', true, arr=>{
+    rbSel=arr; $('rb-count').textContent=arr.length;
+    $('rb-run').disabled=arr.length<3;
+  });
+  $('rb-upload').onclick=()=>$('rb-file').click();
+  XIANG.bindUpload($('rb-upload'), $('rb-file'));
+  $('rb-file').onchange=e=>addUploads(e.target.files,()=>{ rbSel=[]; $('rb-count').textContent=0; $('rb-run').disabled=true;
+    buildPool($('rb-pool'), p=>p.cat==='life', true, arr=>{ rbSel=arr; $('rb-count').textContent=arr.length; $('rb-run').disabled=arr.length<3; }); });
+
+  const RB_ELEMS=['食堂的番茄炒蛋','银杏叶的边缘','早八的黑眼圈','宿舍走廊的风','半杯冰美式','台灯下的手办','笑到模糊的室友','没关掉的屏幕'];
+  const RB_TITLES={
+    film:{name:'3 分钟悬疑微电影《消失的银杏》',prefix:['镜头缓缓推近，','画面骤然一暗，','一声轻响，','慢镜头里，'],
+          suffix:['主角消失了。','只有叶子知道答案。','而食堂阿姨露出意味深长的笑。','黑眼圈，是唯一的证词。']},
+    novel:{name:'搞笑互动小说《早八求生实录》',prefix:['你醒来发现——','突然，','你决定：','系统的声音响起：'],
+          suffix:['（选择 A：再睡五分钟）','（选择 B：冲刺！）','（选择 C：装病）','冰美式 +1，理智 -1。']}
+  };
+  let rbStory=null;
+  $('rb-run').onclick=async ()=>{
+    const mode=Math.random()<.5?'film':'novel';
+    const el=$('rb-result'); el.classList.remove('show');
+    XIANG.toast('🪄 AI 正在提取叙事元素…');
+    $('rb-badge').innerHTML='';
+    // 元素 chips（本地提取，与脚本生成解耦）
+    const chips=[...rbSel.flatMap(p=>p.tags||[]), ...RB_ELEMS].slice(0,6);
+    $('rb-elems').innerHTML=chips.map(c=>`<span>${c}</span>`).join('');
+    // 本地兜底场景：网关失败或幕数不足时补齐
+    const T=RB_TITLES[mode];
+    const localScenes=rbSel.slice(0,5).map((p,i)=>({
+      img:p.url, cap:`第 ${i+1} 幕 · ${p.name.replace(/\.[a-z]+$/i,'')}`,
+      txt:T.prefix[i%T.prefix.length]+'『'+((p.tags&&p.tags[0])||'一片安静的日常')+'』'+T.suffix[i%T.suffix.length]
+    }));
+    // 脚本场景旁白走中央大模型网关（story 模块）
+    const r=await XIANG.AI.chat('story',{
+      mode, context:{photos:rbSel.slice(0,5).map(p=>({name:p.name, tags:p.tags||[]}))}
+    });
+    fallbackToast(r);
+    $('rb-badge').innerHTML=badgeHtml(r);
+    // 按「第X幕 · 标题」行分幕解析：空行分幕，每幕首行为标题，其后为旁白
+    const aiScenes=(r.ok&&r.text? r.text.split(/\n\s*\n+/).map(b=>{
+      const lines=b.split('\n').map(s=>s.trim()).filter(Boolean);
+      return lines.length? {cap:lines[0], txt:lines.slice(1).join(' ')||'……'} : null;
+    }).filter(Boolean) : []);
+    // 解析出的幕数不足时，用本地场景兜底补齐
+    const scenes=localScenes.map((ls,i)=>
+      aiScenes[i]? Object.assign({}, aiScenes[i], {img:ls.img}) : ls);
+    rbStory={title:T.name, scenes};
+    const story=$('rb-story');
+    story.innerHTML=`<h3 style="font-family:var(--serif);color:#f5f2ff;text-align:center;margin-bottom:8px">${T.name}</h3>`;
+    scenes.forEach((s,i)=>{
+      const d=document.createElement('div'); d.className='scene';
+      d.innerHTML=`<img src="${s.img}" alt=""><div><span class="sc-no">Scene ${i+1}</span>
+        <div class="sc-cap"></div><div class="sc-txt"></div></div>`;
+      story.appendChild(d);
+      setTimeout(()=>{
+        XIANG.typewriter(d.querySelector('.sc-cap'), s.cap, 18, ()=>{
+          XIANG.typewriter(d.querySelector('.sc-txt'), s.txt, 22);
+        });
+      }, 500+i*700);
+    });
+    el.classList.add('show');
+    el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  };
+  /* 真实语音配音（Web Speech API） */
+  let speaking=false;
+  $('rb-voice').onclick=()=>{
+    if(!('speechSynthesis' in window)){ XIANG.toast('当前浏览器不支持语音合成'); return; }
+    if(speaking){ speechSynthesis.cancel(); speaking=false; $('rb-voice').textContent='🎙️ 开始语音配音'; return; }
+    if(!rbStory){ XIANG.toast('请先生成脚本'); return; }
+    const u=new SpeechSynthesisUtterance(rbStory.title+'。'+rbStory.scenes.map(s=>s.cap+'。'+s.txt).join('。'));
+    u.lang='zh-CN'; u.rate=1;
+    u.onend=()=>{ speaking=false; $('rb-voice').textContent='🎙️ 开始语音配音'; };
+    speechSynthesis.speak(u); speaking=true;
+    $('rb-voice').innerHTML='<span class="rec-dot"></span> 配音中·点击停止';
+  };
+  $('rb-download').onclick=()=>{
+    if(!rbStory) return;
+    XIANG.download('拾相-废片成精脚本.txt',
+      rbStory.title+'\n\n'+rbStory.scenes.map((s,i)=>`【第 ${i+1} 幕】${s.cap}\n${s.txt}`).join('\n\n')+'\n\n—— 拾相 AI 出品');
+  };
+
+  /* ============================================================
+     Tab 2 赛博斗图
+     ============================================================ */
+  let mmSel=[];
+  buildPool($('mm-pool'), p=>p.cat==='life', false, arr=>{ mmSel=arr; $('mm-run').disabled=!arr.length; });
+  $('mm-upload').onclick=()=>$('mm-file').click();
+  XIANG.bindUpload($('mm-upload'), $('mm-file'));
+  $('mm-file').onchange=e=>addUploads(e.target.files,()=>{
+    buildPool($('mm-pool'), p=>p.cat==='life', false, arr=>{ mmSel=arr; $('mm-run').disabled=!arr.length; });
+  });
+
+  const MEMES=[
+    ['我真的会谢','😅','wiggle'],['听我说谢谢你','🙏','bouncy'],['退退退！','🧨','shaky'],
+    ['栓 Q','🫠','jelly'],['尊嘟假嘟','👀','spinny']];
+  $('mm-run').onclick=async ()=>{
+    if(!mmSel.length) return;
+    const p=mmSel[0];
+    const res=$('mm-result'); res.classList.remove('show');
+    $('mm-badge').innerHTML='';
+    // 抠图动画
+    $('mm-cutout').innerHTML=`<div class="cutout-frame" style="position:relative;overflow:hidden">
+      <img src="${p.url}" style="width:160px;height:160px;object-fit:cover;border-radius:50%;filter:saturate(1.2)">
+      <div class="scan-line"></div></div>
+      <div class="tool-desc" id="mm-cut-hint">AI 抠图中…</div>`;
+    res.classList.add('show');
+    XIANG.toast('✂️ AI 自动抠图 + 匹配热梗中…');
+    // 表情包文案走中央大模型网关（meme 模块），与抠图动画并行
+    const [r]=await Promise.all([
+      XIANG.AI.chat('meme', {context:{name:p.name, tags:p.tags||[]}}),
+      new Promise(res=>setTimeout(res,1600))
+    ]);
+    fallbackToast(r);
+    $('mm-badge').innerHTML=badgeHtml(r);
+    const hint=$('mm-cut-hint'); if(hint) hint.textContent='✓ 抠图完成（保留主体 · 去除背景杂物）';
+    // 文案按行拆成 5 条，不足用本地 MEMES 补齐；表情与动画沿用 MEMES 对应位置
+    const aiLines=(r.ok&&r.text? r.text.split('\n').map(s=>s.trim()).filter(Boolean):[]);
+    const grid=$('mm-grid'); grid.innerHTML='';
+    MEMES.forEach(([txt,emoji,anim],i)=>{
+      const t=aiLines[i]||txt;
+      const card=document.createElement('div'); card.className='meme-card glass';
+      card.innerHTML=`<div class="meme-img"><img class="${anim}" src="${p.url}" alt="">
+        <span style="position:absolute;top:-6px;right:-6px;font-size:22px" class="spark">${emoji}</span></div>
+        <div class="meme-txt">${t}</div>
+        <button class="btn-mini" style="margin-top:10px">保存 PNG</button>`;
+      card.querySelector('button').onclick=()=>exportMeme(p.url, t);
+      grid.appendChild(card);
+    });
+  };
+  function exportMeme(url, txt){
+    const c=document.createElement('canvas'); c.width=420; c.height=520;
+    const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,c.height); g.addColorStop(0,'#241d5e'); g.addColorStop(1,'#171240');
+    x.fillStyle=g; x.fillRect(0,0,c.width,c.height);
+    x.fillStyle='rgba(255,255,255,.08)';
+    for(let i=0;i<24;i++){ x.beginPath(); x.arc(Math.random()*420,Math.random()*520,Math.random()*2.5+1,0,7); x.fill(); }
+    x.save(); x.beginPath(); x.arc(210,210,160,0,7); x.clip();
+    const img=new Image();
+    img.onload=()=>{
+      const s=Math.max(320/img.width,320/img.height);
+      x.drawImage(img,210-img.width*s/2,210-img.height*s/2,img.width*s,img.height*s);
+      x.restore();
+      x.strokeStyle='rgba(201,184,255,.8)'; x.lineWidth=5;
+      x.beginPath(); x.arc(210,210,160,0,7); x.stroke();
+      x.fillStyle='#ffd9a0'; x.font='bold 34px "Noto Serif SC",serif'; x.textAlign='center';
+      x.fillText(txt,210,430);
+      x.font='16px sans-serif'; x.fillStyle='rgba(201,184,255,.8)'; x.fillText('拾相 · 赛博斗图神器',210,480);
+      XIANG.exportCanvas(c,'拾相表情包-'+txt+'.png');
+    };
+    img.src=url;
+  }
+
+  /* ============================================================
+     Tab 3 盲盒社交
+     ============================================================ */
+  let mbSel=[];
+  buildPool($('mb-pool'), p=>p.cat==='life', false, arr=>{ mbSel=arr; $('mb-run').disabled=!arr.length; });
+  const MBTI=['INFP·理想主义收藏家','ENFP·快乐小狗本狗','INTJ·深夜思考型选手','ESFP·氛围感担当','ISTP·沉默的观察者','ENTP·抬杠十级学者'];
+  const MBTI_BIO=[
+    '书桌上有未拆封的手办，手机里有写到一半的小说。不爱发自拍，但热爱生活本身。',
+    '食堂常客，落叶收藏家。相信废片里藏着宇宙，冰美式是续命水。',
+    '白天在实验室，晚上在台灯下。MBTI 只是外壳，认真生活才是内核。',
+    '笑声穿透三层楼，表情包储备量 exceeding 相册容量。路过的人都会回头看。',
+    '话不多，但相册很诚实。每一张随手拍都是这个世界的切片样本。',
+    '用理性整理生活，用感性挑选滤镜。抬杠是因为在意，分享是因为喜欢。'];
+  let mbSeq=0;
+  function drawMbti(){
+    const p=mbSel[0];
+    const type=MBTI[Math.floor(Math.random()*MBTI.length)];
+    const bio=MBTI_BIO[Math.floor(Math.random()*MBTI_BIO.length)]; // 本地兜底文案
+    const elems=[...new Set([...(p.tags||[]), '桌面一角','正在读的书','某杯饮料'])].slice(0,4);
+    const cardNo='NO.'+String(Math.floor(Math.random()*9000)+1000);
+    const data={p,type,bio,elems,cardNo};
+    $('mb-badge').innerHTML='';
+    $('mb-card').innerHTML=`<div class="mbti-card">
+      <img src="${p.url}" alt="">
+      <div class="mbti-type">${type.split('·')[0]}</div>
+      <div class="mbti-name">${type.split('·')[1]}</div>
+      <div class="mbti-elems">${elems.map(e=>`<span>🌱 ${e}</span>`).join('')}</div>
+      <div class="mbti-bio">“${bio}”</div>
+      <span class="mbti-no">盲盒卡 ${cardNo} · 不露脸 · 只看灵魂</span></div>`;
+    // MBTI 类型保持本地随机；人格 bio 走中央大模型网关（mbti 模块），失败回退本地 MBTI_BIO
+    const seq=++mbSeq;
+    XIANG.AI.chat('mbti', {context:{name:p.name, tags:p.tags||[]}}).then(r=>{
+      if(seq!==mbSeq) return; // 已重新抽取，丢弃过期结果
+      fallbackToast(r);
+      if(r.ok&&r.text&&r.text.trim()){
+        data.bio=r.text.trim();
+        const el=$('mb-card').querySelector('.mbti-bio');
+        if(el) el.textContent='“'+data.bio+'”';
+      }
+      $('mb-badge').innerHTML=badgeHtml(r);
+    });
+    // 模拟匹配
+    const row=$('mb-match'); row.innerHTML='';
+    ['INFP·理想主义收藏家','ENFP·快乐小狗本狗','ISTP·沉默的观察者'].forEach((t,i)=>{
+      const score=88-0+i*3-Math.floor(Math.random()*5);
+      const d=document.createElement('div'); d.className='match-card';
+      d.innerHTML=`<div class="mc-type">🎴 ${t}</div><div class="mc-score">契合度 ${score}%</div>
+        <p>「对方桌面上也有一只手办，最近在读同一本书。」</p>`;
+      row.appendChild(d);
+    });
+    return data;
+  }
+  let mbData=null;
+  $('mb-run').onclick=()=>{
+    $('mb-result').classList.remove('show');
+    XIANG.toast('🎴 正在提取环境元素…');
+    setTimeout(()=>{ mbData=drawMbti(); $('mb-result').classList.add('show');
+      $('mb-result').scrollIntoView({behavior:'smooth',block:'nearest'}); }, 1200);
+  };
+  $('mb-reroll').onclick=()=>{ mbData=drawMbti(); XIANG.toast('已重新抽取'); };
+  $('mb-save').onclick=()=>{
+    if(!mbData) return;
+    const c=document.createElement('canvas'); c.width=720; c.height=960;
+    const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,960); g.addColorStop(0,'#2c2060'); g.addColorStop(1,'#171240');
+    x.fillStyle=g; x.fillRect(0,0,720,960);
+    x.fillStyle='rgba(255,255,255,.06)';
+    for(let i=0;i<30;i++){ x.beginPath(); x.arc(Math.random()*720,Math.random()*960,Math.random()*3+1,0,7); x.fill(); }
+    const img=new Image();
+    img.onload=()=>{
+      x.save(); x.beginPath(); x.arc(360,220,130,0,7); x.clip();
+      const s=Math.max(260/img.width,260/img.height);
+      x.drawImage(img,360-img.width*s/2,220-img.height*s/2,img.width*s,img.height*s); x.restore();
+      x.strokeStyle='#f0abfc'; x.lineWidth=6; x.beginPath(); x.arc(360,220,130,0,7); x.stroke();
+      x.textAlign='center';
+      x.fillStyle='#fff'; x.font='bold 44px "Cormorant Garamond",serif';
+      x.fillText(mbData.type.split('·')[0],360,430);
+      x.fillStyle='#f0abfc'; x.font='bold 26px "Noto Serif SC",serif';
+      x.fillText(mbData.type.split('·')[1],360,478);
+      x.fillStyle='rgba(201,184,255,.9)'; x.font='18px "Noto Sans SC",sans-serif';
+      const words=mbData.bio.split('');
+      let line='',ly=560; words.forEach(w=>{ line+=w;
+        if(line.length>16){ x.fillText(line,360,ly); line=''; ly+=34; } });
+      if(line) x.fillText(line,360,ly);
+      x.fillStyle='rgba(125,125,166,.9)'; x.font='15px sans-serif';
+      x.fillText('盲盒卡 '+mbData.cardNo+' · 拾相 · 不露脸 · 只看灵魂',360,900);
+      XIANG.exportCanvas(c,'拾相赛博MBTI卡.png');
+    };
+    img.src=mbData.p.url;
+  };
+
+  /* ============================================================
+     Tab 4 AI 朋友圈助理
+     ============================================================ */
+  let wpSel=[], wpPersona=null;
+  buildPool($('wp-pool'), p=>p.cat==='life', true, arr=>{
+    wpSel=arr; $('wp-count').textContent=arr.length;
+    $('wp-run').disabled=!arr.length||!wpPersona;
+  });
+  $('wp-upload').onclick=()=>$('wp-file').click();
+  XIANG.bindUpload($('wp-upload'), $('wp-file'));
+  $('wp-file').onchange=e=>addUploads(e.target.files,()=>{
+    wpSel=[];$('wp-count').textContent=0;$('wp-run').disabled=true;
+    buildPool($('wp-pool'), p=>p.cat==='life', true, arr=>{ wpSel=arr; $('wp-count').textContent=arr.length; $('wp-run').disabled=!arr.length||!wpPersona; });
+  });
+  const PERSONAS=[
+    {key:'funny', label:'🤣 搞笑女', copy:['家人们谁懂啊，今天也是被生活锤爆但依然快乐的一天','本搞笑女的日常：边崩溃边吃饭，边叹气边前进','分享一下今天的好笑程度：超出预期']},
+    {key:'art',   label:'🌙 文艺青年', copy:['把日子过成一首不太押韵的诗','十一月的风和落叶都是温柔的注脚','慢慢来，生活会给答案的']},
+    {key:'cold',  label:'🧊 高冷学霸', copy:['效率即自由','今日进度：值得记录','低调复盘，继续赶路']},
+    {key:'sunny', label:'🌞 元气大学生', copy:['今日份的快乐已充满格！','捕捉到一些闪闪发光的小瞬间','元气充值成功，明天也要加油鸭']}];
+  const TAGSETS={
+    funny:['#人类观察日记','#搞笑女不内耗','#大学生日常'],
+    art:['#生活碎片','#十一月限定','#文艺复兴'],
+    cold:['#自律打卡','#学习日常','#稳步前行'],
+    sunny:['#元气满满','#记录美好','#校园生活']};
+  const personaRow=$('wp-personas');
+  PERSONAS.forEach(p=>{
+    const b=document.createElement('button'); b.className='btn-mini'; b.textContent=p.label;
+    b.onclick=()=>{
+      personaRow.querySelectorAll('.btn-mini').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); wpPersona=p;
+      $('wp-run').disabled=!wpSel.length;
+    };
+    personaRow.appendChild(b);
+  });
+  function drawCollage(){
+    const c=$('wp-canvas'), x=c.getContext('2d');
+    const W=c.width, H=c.height;
+    const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#2c2060'); g.addColorStop(1,'#1a1240');
+    x.fillStyle=g; x.fillRect(0,0,W,H);
+    x.fillStyle='rgba(255,255,255,.05)';
+    for(let i=0;i<40;i++){ x.beginPath(); x.arc(Math.random()*W,Math.random()*H,Math.random()*2.6+1,0,7); x.fill(); }
+    const imgs=wpSel.slice(0,4);
+    const loadAll=Promise.all(imgs.map(src=>new Promise(res=>{
+      const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=src.url;
+    })));
+    loadAll.then(list=>{
+      const valid=list.filter(Boolean);
+      if(!valid.length){ XIANG.toast('图片加载失败'); return; }
+      x.fillStyle='rgba(240,171,252,.9)'; x.font='bold 40px "Noto Serif SC",serif'; x.textAlign='center';
+      x.fillText(wpPersona.label.replace(/^\S+\s/,'')+'的一周',W/2,110);
+      x.font='18px "Noto Sans SC",sans-serif'; x.fillStyle='rgba(201,184,255,.9)';
+      x.fillText('· L I F E  F R A G M E N T S ·',W/2,150);
+      const pad=56, gap=18;
+      const n=valid.length;
+      if(n===1){
+        drawPhoto(valid[0],pad,pad+40,W-pad*2,H-pad*2-190,14);
+      } else if(n===2){
+        const w2=(W-pad*2-gap)/2;
+        valid.forEach((im,i)=>drawPhoto(im,pad+i*(w2+gap),pad+40,w2,H-pad*2-190,14));
+      } else if(n===3){
+        drawPhoto(valid[0],pad,pad+40,W-pad*2,320,14);
+        const w3=(W-pad*2-gap*2)/2;
+        valid.slice(1).forEach((im,i)=>drawPhoto(im,pad+i*(w3+gap),pad+40+320+gap,w3,330,14));
+      } else {
+        const w2=(W-pad*2-gap)/2;
+        valid.slice(0,2).forEach((im,i)=>drawPhoto(im,pad+i*(w2+gap),pad+40,w2,330,14));
+        valid.slice(2,4).forEach((im,i)=>drawPhoto(im,pad+i*(w2+gap),pad+40+330+gap,w2,330,14));
+      }
+      x.fillStyle='rgba(255,217,160,.95)'; x.font='26px "Noto Serif SC",serif'; x.textAlign='center';
+      x.fillText('记录让普通的日子发光 ✦',W/2,H-100);
+      x.font='15px sans-serif'; x.fillStyle='rgba(125,125,166,.95)';
+      x.fillText('排版 & 文案 by 拾相 AI',W/2,H-58);
+    });
+    function drawPhoto(im,px,py,pw,ph,r){
+      x.save();
+      x.shadowColor='rgba(10,6,40,.7)'; x.shadowBlur=26; x.shadowOffsetY=10;
+      x.fillStyle='#241d5e';
+      x.beginPath(); x.roundRect(px,py,pw,ph,r); x.fill();
+      x.restore();
+      x.save();
+      x.beginPath(); x.roundRect(px+8,py+8,pw-16,ph-16,r-4); x.clip();
+      const s=Math.max((pw-16)/im.width,(ph-16)/im.height);
+      x.drawImage(im,px+8+(pw-16)/2-im.width*s/2,py+8+(ph-16)/2-im.height*s/2,im.width*s,im.height*s);
+      x.restore();
+    }
+  }
+  let wcCurrent='', wcTags=[];
+  async function rollCopy(){
+    if(!wpPersona) return;
+    $('wc-badge').innerHTML='';
+    // 文案走中央大模型网关（post 模块）
+    const r=await XIANG.AI.chat('post', {context:{
+      persona:wpPersona.label.replace(/^\S+\s/,''),
+      photos:wpSel.slice(0,4).map(p=>({name:p.name}))
+    }});
+    fallbackToast(r);
+    let body='', tags=[];
+    if(r.ok&&r.text&&r.text.trim()){
+      const raw=r.text.trim();
+      // 解析 # 标签：以 # 开头的词提取进标签区，其余为正文
+      const hash=raw.match(/#[^\s#]+/g)||[];
+      if(hash.length){
+        tags=[...new Set(hash)];
+        body=raw;
+        hash.forEach(t=>{ body=body.split(t).join(' '); });
+        body=body.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+      }else{
+        // 无 # 词 → 沿用现 TAGSETS
+        body=raw; tags=TAGSETS[wpPersona.key];
+      }
+    }else{
+      // 网关失败 → 回退本地 rollCopy 逻辑
+      body=wpPersona.copy[Math.floor(Math.random()*wpPersona.copy.length)];
+      tags=TAGSETS[wpPersona.key];
+    }
+    wcCurrent=body; wcTags=tags;
+    XIANG.typewriter($('wc-text'), body, 30);
+    $('wc-tags').innerHTML=tags.map(t=>`<span>${t}</span>`).join('');
+    $('wc-badge').innerHTML=badgeHtml(r);
+  }
+  $('wp-run').onclick=()=>{
+    if(!wpSel.length||!wpPersona){ XIANG.toast('请先选择照片和人设'); return; }
+    $('wp-result').classList.remove('show');
+    XIANG.toast('🪄 AI 排版与文案生成中…');
+    setTimeout(()=>{
+      drawCollage(); rollCopy();
+      $('wp-result').classList.add('show');
+      $('wp-result').scrollIntoView({behavior:'smooth',block:'nearest'});
+    }, 1300);
+  };
+  $('wc-copy').onclick=()=>{ if(wcCurrent) XIANG.copyText(wcCurrent+' '+wcTags.join(' ')); };
+  $('wc-reroll').onclick=rollCopy;
+  $('wp-dl').onclick=()=>XIANG.exportCanvas($('wp-canvas'),'拾相朋友圈拼图.png');
+
+  /* ============================================================
+     Tab 5 数字回忆录
+     ============================================================ */
+  let mrSpan='week';
+  document.querySelectorAll('#panel-memoir [data-span]').forEach(b=>{
+    b.onclick=()=>{
+      document.querySelectorAll('#panel-memoir [data-span]').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); mrSpan=b.dataset.span;
+    };
+  });
+  const MEMO_NOTES={
+    week:['食堂新出的番茄炒蛋，意外地好吃。','银杏落了满地，踩上去沙沙作响。','早八的困倦被冰美式治愈。','实验室又泡到很晚，但数据终于好看了。','室友的抓拍笑到全班转发。','台灯下的手办陪我改完最后一页 PPT。'],
+    month:['这个月的月亮都很圆，饭也很好吃。','读了半本书，拍了 300 张照片。','从落叶到初雪，季节在相册里完成了交接。','某次实验失败四次，第五次成功。','和室友的搞笑合集已经能出一本挂历。','期末在即，但先把此刻存档。']};
+  $('mr-run').onclick=async ()=>{
+    const life=photos.filter(p=>p.cat==='life');
+    if(!life.length){ XIANG.toast('还没有生活照片 · 请先在上方工具上传你自己的照片'); return; }
+    const res=$('mr-result'); res.classList.remove('show');
+    XIANG.toast('📔 正在抓取高光时刻…');
+    $('mr-badge').innerHTML='';
+    const picks=[...life].sort(()=>Math.random()-.5).slice(0,6);
+    // 手账短句走中央大模型网关（memoir 模块），与加载动画并行
+    const [r]=await Promise.all([
+      XIANG.AI.chat('memoir', {context:{photos:picks.map(p=>({name:p.name}))}}),
+      new Promise(res=>setTimeout(res,1300))
+    ]);
+    fallbackToast(r);
+    // 按行拆分，行数应等于照片数，不足用本地 MEMO_NOTES 轮转补齐
+    const local=[...MEMO_NOTES[mrSpan]].sort(()=>Math.random()-.5);
+    const aiLines=(r.ok&&r.text? r.text.split('\n').map(s=>s.trim()).filter(Boolean):[]);
+    const notes=picks.map((_,i)=> aiLines[i]||local[i%local.length]);
+    $('mr-title').textContent=mrSpan==='week'?'✦ 本周高光时刻':'✦ 本月高光时刻';
+    $('mr-badge').innerHTML=badgeHtml(r);
+    const diary=$('mr-diary'); diary.innerHTML='';
+    const now=new Date();
+    picks.forEach((p,i)=>{
+      const d=new Date(now); d.setDate(d.getDate()-i*2);
+      const card=document.createElement('div'); card.className='diary-card';
+      card.innerHTML=`<span class="d-tape"></span>
+        <img src="${p.url}" alt="">
+        <div class="d-date">${d.getMonth()+1} 月 ${d.getDate()} 日 · ${(p.tags&&p.tags[0])||'日常'}</div>
+        <div class="d-note">${notes[i]}</div>`;
+      diary.appendChild(card);
+    });
+    res.classList.add('show');
+    res.scrollIntoView({behavior:'smooth',block:'nearest'});
+    window._mrData={span:mrSpan, cards:picks.map((p,i)=>({photo:p.name,date:1,note:notes[i]}))};
+  };
+  $('mr-export').onclick=()=>{
+    if(!window._mrData){ XIANG.toast('请先生成回忆录'); return; }
+    XIANG.download('拾相赛博手账-'+(mrSpan==='week'?'本周':'本月')+'.json', JSON.stringify(window._mrData,null,2));
+    XIANG.toast('手账 JSON 已导出');
+  };
+  /* 回忆短片：Ken Burns 轮播 + 字幕 */
+  $('mr-film').onclick=()=>{
+    const life=photos.filter(p=>p.cat==='life');
+    if(!life.length){ XIANG.toast('没有可用的生活照片'); return; }
+    const picks=[...life].sort(()=>Math.random()-.5).slice(0,5);
+    const notes=[...MEMO_NOTES.week].sort(()=>Math.random()-.5);
+    const m=XIANG.modal('',{closable:false});
+    m.querySelector('.modal').innerHTML=`
+      <div class="film">
+        <img id="film-img" src="${picks[0].url}" alt="">
+        <span class="f-note">🎵</span>
+        <div class="f-cap" id="film-cap">${notes[0]}</div>
+        <button class="f-stop" id="film-stop">■ 结束放映</button>
+        <div class="f-prog" id="film-prog" style="width:0%"></div>
+      </div>`;
+    let idx=0; const total=picks.length;
+    const img=m.querySelector('#film-img'), cap=m.querySelector('#film-cap'), prog=m.querySelector('#film-prog');
+    function play(){
+      const p=picks[idx];
+      img.style.animation='none'; cap.style.animation='none';
+      void img.offsetWidth;
+      img.src=p.url; img.style.animation='kenburns 4.8s ease both';
+      cap.textContent=(p.tags&&p.tags[0])||notes[idx%notes.length];
+      cap.style.animation='capin .9s ease both';
+      prog.style.transition='none'; prog.style.width='0%';
+      void prog.offsetWidth;
+      prog.style.transition='width 4.8s linear'; prog.style.width='100%';
+    }
+    const timer=setInterval(()=>{
+      idx++;
+      if(idx>=total){ clearInterval(timer); m.remove(); XIANG.toast('✦ 回忆短片放映完毕'); return; }
+      play();
+    }, 4800);
+    play();
+    m.querySelector('#film-stop').onclick=()=>{ clearInterval(timer); m.remove(); };
+  };
+})();
+</script>
+</body>
+</html>
