@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾相 · AI 智能相册管家 — 让每一张照片都找到自己的价值</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+/* ---------- HERO ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:150px 0 60px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+@media(max-width:920px){.hero-grid{grid-template-columns:1fr}}
+h1.hero-title{
+  font-family:var(--disp);font-weight:400;
+  font-size:clamp(44px,6.2vw,80px);line-height:1.22;letter-spacing:.06em;color:#f5f2ff}
+h1 .grad{
+  background:linear-gradient(110deg,var(--lavender) 10%,var(--rose) 45%,var(--sky) 85%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 26px rgba(160,120,255,.35))}
+.hero-slogan{font-family:var(--serif);font-size:clamp(16px,1.9vw,20px);color:var(--lavender);letter-spacing:.32em;margin:20px 0 24px;font-weight:600}
+.hero-desc{color:var(--ink-dim);max-width:560px;font-size:17px}
+.hero-actions{display:flex;gap:18px;margin-top:36px;flex-wrap:wrap}
+
+.hero-art{position:relative;height:500px;display:flex;align-items:center;justify-content:center}
+@media(max-width:920px){.hero-art{height:360px}}
+.hero-core{position:relative;z-index:3;width:300px;height:300px}
+.float-tag{
+  position:absolute;z-index:4;padding:10px 18px;border-radius:14px;font-size:13px;letter-spacing:.1em;
+  color:#f1ecff;white-space:nowrap;
+  background:rgba(20,18,60,.7);border:1px solid var(--glass-brd-hi);backdrop-filter:blur(8px);
+  box-shadow:0 10px 30px -8px rgba(80,40,200,.6)}
+.float-tag small{display:block;font-family:var(--latin);font-style:italic;font-size:10px;color:var(--lilac);letter-spacing:.2em}
+.ft1{top:2%;left:2%;animation:bob1 6s ease-in-out infinite}
+.ft2{top:30%;right:-4%;animation:bob2 7.4s ease-in-out infinite}
+.ft3{bottom:8%;left:-6%;animation:bob1 8s ease-in-out infinite 1.2s}
+.ft4{bottom:-2%;right:8%;animation:bob2 6.6s ease-in-out infinite .8s}
+
+/* ---------- 理念 ---------- */
+.idea-band{margin-top:20px;padding:46px 44px;border-radius:26px;
+  background:
+    radial-gradient(700px 300px at 85% 0%, rgba(139,92,246,.2), transparent 65%),
+    radial-gradient(500px 300px at 5% 100%, rgba(96,165,250,.16), transparent 65%),
+    linear-gradient(150deg,rgba(167,139,250,.09),rgba(96,165,250,.05));
+  border:1px solid var(--glass-brd)}
+.idea-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:8px}
+@media(max-width:860px){.idea-steps{grid-template-columns:1fr 1fr}}
+.idea-step{text-align:center}
+.idea-step .icon{width:34px;height:34px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;animation:bob1 5.5s ease-in-out infinite}
+.idea-step .icon svg{width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(139,92,246,.5))}
+.idea-step:nth-child(2) .icon{animation-delay:.7s}.idea-step:nth-child(3) .icon{animation-delay:1.4s}.idea-step:nth-child(4) .icon{animation-delay:2.1s}
+.idea-step b{display:block;font-family:var(--serif);font-size:17px;color:#f1ecff;font-weight:700;letter-spacing:.08em}
+.idea-step span{font-size:14px;color:var(--ink-dim)}
+
+/* ---------- 功能入口卡片 ---------- */
+.portal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:52px}
+@media(max-width:960px){.portal-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.portal-grid{grid-template-columns:1fr}}
+.portal{
+  display:block;text-decoration:none;padding:34px 28px 30px;position:relative;overflow:hidden;
+  transform:translateY(0);transition:transform .5s cubic-bezier(.2,.8,.25,1),border-color .5s,box-shadow .5s}
+.portal:hover{transform:translateY(-8px);border-color:var(--glass-brd-hi);
+  box-shadow:0 28px 70px -24px rgba(110,70,220,.6), inset 0 1px 0 rgba(255,255,255,.1)}
+.portal .glowline{position:absolute;top:0;left:0;right:0;height:1.5px;
+  background:linear-gradient(90deg,transparent,rgba(240,171,252,.7),transparent);opacity:0;transition:opacity .5s}
+.portal:hover .glowline{opacity:1}
+.portal .p-icon{
+  width:62px;height:62px;border-radius:18px;font-size:29px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:20px;
+  background:linear-gradient(140deg,rgba(139,92,246,.32),rgba(96,165,250,.22));
+  border:1px solid var(--glass-brd);animation:bob1 6s ease-in-out infinite}
+.portal .p-icon svg{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(139,92,246,.5))}
+.portal:nth-child(2) .p-icon{animation-delay:.8s}.portal:nth-child(3) .p-icon{animation-delay:1.6s}
+.portal:nth-child(4) .p-icon{animation-delay:2.4s}.portal:nth-child(5) .p-icon{animation-delay:3.2s}.portal:nth-child(6) .p-icon{animation-delay:4s}
+.portal h4{font-family:var(--serif);font-size:20px;color:#f1ecff;font-weight:700;margin-bottom:8px;letter-spacing:.08em}
+.portal h4 em{font-family:var(--latin);font-style:italic;font-size:12px;color:var(--lilac);font-weight:500;margin-left:8px;letter-spacing:.12em}
+.portal p{font-size:15px;color:var(--ink-dim);margin-bottom:16px}
+.portal .go{font-size:12.5px;letter-spacing:.18em;color:var(--rose);display:inline-flex;align-items:center;gap:8px;transition:gap .3s}
+.portal:hover .go{gap:14px}
+
+/* ---------- 数据带 ---------- */
+.stat-band{display:flex;gap:44px;justify-content:center;flex-wrap:wrap;margin-top:64px;text-align:center}
+.stat-band b{font-family:var(--latin);font-size:32px;font-weight:600;color:#f1ecff;display:block}
+.stat-band span{font-size:12px;color:var(--ink-faint);letter-spacing:.22em}
+
+/* ---------- 移动端（手机竖屏形态） ---------- */
+@media(max-width:600px){
+  .hero{min-height:auto;padding:112px 0 34px}
+  .hero-grid{gap:6px}
+  .hero-slogan{letter-spacing:.2em;margin:14px 0 16px}
+  .hero-actions{flex-direction:column;align-items:stretch;margin-top:24px}
+  .hero-actions .btn-main,.hero-actions .btn-ghost{text-align:center}
+  .hero-core{width:220px;height:220px}
+  .float-tag{font-size:11px;padding:6px 12px}
+  .ft2{right:0}.ft3{left:0}.ft4{right:3%}
+  .stat-band{gap:10px;margin-top:30px}
+  .stat-band>div{flex:1 1 40%}
+  .stat-band b{font-size:24px}
+  .idea-band{padding:30px 20px;border-radius:20px}
+  .idea-steps{grid-template-columns:1fr 1fr;gap:18px}
+  .portal{padding:26px 20px 24px}
+  .portal h4{font-size:17px}
+}
+
+/* ---------- AI 引擎区 ---------- */
+.ai-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;margin-top:46px;align-items:start}
+@media(max-width:920px){.ai-grid{grid-template-columns:1fr}}
+.ai-mod-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+@media(max-width:560px){.ai-mod-list{grid-template-columns:1fr}}
+.ai-mod{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:14px;
+  background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.16);font-size:13px;color:var(--ink-dim)}
+.ai-mod .m-ic{font-size:16px}
+.ai-mod b{color:#f1ecff;font-weight:500;flex:1}
+.ai-badge{font-size:10px;padding:2.5px 9px;border-radius:99px;white-space:nowrap;letter-spacing:.06em}
+.ai-badge.on{background:rgba(240,171,252,.16);border:1px solid rgba(240,171,252,.45);color:var(--rose)}
+.ai-badge.off{background:rgba(125,125,166,.12);border:1px solid rgba(125,125,166,.3);color:var(--ink-faint)}
+.ai-note{font-size:12.5px;color:var(--ink-faint);margin-top:16px;line-height:1.8}
+.cfg-card{padding:30px 28px}
+.builtin-row{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;margin-bottom:20px;
+  background:linear-gradient(140deg,rgba(139,92,246,.18),rgba(96,165,250,.1));
+  border:1px solid var(--glass-brd-hi)}
+.builtin-row .b-ic{width:44px;height:44px;border-radius:12px;font-size:21px;flex:none;
+  display:flex;align-items:center;justify-content:center;background:rgba(139,92,246,.3);
+  border:1px solid var(--glass-brd);animation:bob1 5.5s ease-in-out infinite}
+.builtin-row b{display:block;font-family:var(--serif);font-size:15.5px;color:#f1ecff}
+.builtin-row span{font-size:11.5px;color:var(--ink-faint)}
+.builtin-row .b-status{margin-left:auto;font-size:10.5px;padding:3px 11px;border-radius:99px;white-space:nowrap;
+  background:rgba(139,232,192,.14);border:1px solid rgba(139,232,192,.4);color:var(--ok)}
+.cfg-sep{display:flex;align-items:center;gap:12px;margin:4px 0 16px;color:var(--ink-faint);font-size:11px;letter-spacing:.2em}
+.cfg-sep::before,.cfg-sep::after{content:'';flex:1;height:1px;background:rgba(167,139,250,.2)}
+.cfg-label{font-size:12.5px;color:var(--ink-dim);margin:14px 0 8px;letter-spacing:.08em}
+.cfg-label em{font-family:var(--latin);font-style:italic;font-size:11px;color:var(--lilac);margin-left:6px}
+.preset-row{display:flex;gap:9px;flex-wrap:wrap}
+.preset-row .btn-mini{font-size:12px}
+.cfg-fill{font-size:11px;color:var(--mint);margin-top:8px;min-height:16px}
+.cfg-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.cfg-status{margin-top:16px;font-size:12.5px;color:var(--ink-dim);display:flex;align-items:center;gap:9px}
+.cfg-status .st-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);flex:none}
+.cfg-status.user .st-dot{background:var(--rose);box-shadow:0 0 10px var(--rose)}
+.cfg-safe{font-size:11px;color:var(--ink-faint);margin-top:12px;line-height:1.8}
+</style>
+</head>
+<body data-page="home">
+<header id="site-nav"></header>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="idxg" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c9b8ff"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs></svg>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="hero-badge reveal"><span class="dot"></span>AI 智能相册管家 · 让照片被用起来</span>
+        <h1 class="hero-title reveal d1">把散落的时光<br><span class="grad">轻轻拾起</span></h1>
+        <p class="hero-slogan reveal d2">让每一张照片都找到自己的价值</p>
+        <p class="hero-desc reveal d3">
+          「拾相」是一款照片智能整理与再创作工具。把来自本地上传、电脑文件夹与手机相册的照片一次性导入，
+          AI 数秒内完成识别、打标与分类——整理之上，知识库、叙事创作与个人作品层层生长。
+        </p>
+        <div class="hero-actions reveal d4">
+          <a class="btn-main" href="organize.html">开始整理相册</a>
+          <a class="btn-ghost" href="#portals">看看照片能变成什么 ↓</a>
+        </div>
+        <div class="stat-band reveal d5">
+          <div><b>1s</b><span>逐张自动打标</span></div>
+          <div><b>0</b><span>手动输入步骤</span></div>
+          <div><b>3</b><span>照片来源入口</span></div>
+          <div><b>∞</b><span>照片的第二次生命</span></div>
+        </div>
+      </div>
+
+      <!-- Hero 动态插画 -->
+      <div class="hero-art reveal d3">
+        <div class="float-tag ft1">按科目归档<small>Auto-Organized</small></div>
+        <div class="float-tag ft2">废片成精<small>Reborn as Stories</small></div>
+        <div class="float-tag ft3">赛博手账<small>Cyber Journal</small></div>
+        <div class="float-tag ft4">3D 画廊<small>Gallery in Space</small></div>
+        <div class="hero-core">
+          <svg viewBox="0 0 300 300" width="100%" height="100%">
+            <defs>
+              <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#c9b8ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#60a5fa"/>
+              </linearGradient>
+              <linearGradient id="hg2" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#f0abfc"/><stop offset="1" stop-color="#818cf8"/>
+              </linearGradient>
+              <radialGradient id="hg3" cx=".35" cy=".3">
+                <stop offset="0" stop-color="rgba(201,184,255,.55)"/><stop offset="1" stop-color="rgba(139,92,246,.06)"/>
+              </radialGradient>
+              <linearGradient id="hphoto1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+              <linearGradient id="hphoto2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0abfc"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+              <linearGradient id="hphoto3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
+            </defs>
+            <circle cx="150" cy="150" r="118" fill="none" stroke="rgba(201,184,255,.25)" stroke-width="1" class="spin-slow" stroke-dasharray="3 9"/>
+            <circle cx="150" cy="150" r="95" fill="none" stroke="rgba(240,171,252,.18)" stroke-width="1" class="spin-rev" stroke-dasharray="1 7"/>
+            <circle cx="150" cy="150" r="72" fill="url(#hg3)" class="glowpulse"/>
+            <g class="floaty">
+              <rect x="104" y="92" width="92" height="112" rx="10" fill="#141238" stroke="url(#hg1)" stroke-width="2"/>
+              <rect x="112" y="100" width="76" height="82" rx="6" fill="url(#hphoto1)" opacity=".85"/>
+              <circle cx="130" cy="118" r="7" fill="#ffd9a0" opacity=".9" class="spark"/>
+              <path d="M112 168 L136 142 L152 158 L168 146 L188 166" stroke="#eaeaf6" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>
+              <rect x="120" y="188" width="60" height="6" rx="3" fill="url(#hg2)" opacity=".8"/>
+            </g>
+            <g class="floaty2">
+              <rect x="30" y="120" width="46" height="56" rx="6" fill="#191645" stroke="rgba(240,171,252,.7)" stroke-width="1.5" transform="rotate(-12 53 148)"/>
+              <rect x="36" y="126" width="34" height="36" rx="4" fill="url(#hphoto2)" transform="rotate(-12 53 148)" opacity=".85"/>
+            </g>
+            <g class="floaty3">
+              <rect x="224" y="128" width="46" height="56" rx="6" fill="#191645" stroke="rgba(129,140,248,.7)" stroke-width="1.5" transform="rotate(11 247 156)"/>
+              <rect x="230" y="134" width="34" height="36" rx="4" fill="url(#hphoto3)" transform="rotate(11 247 156)" opacity=".85"/>
+            </g>
+            <g class="floaty2"><path d="M150 30 L153 40 L163 43 L153 46 L150 56 L147 46 L137 43 L147 40 Z" fill="#ffd9a0" class="spark"/></g>
+            <path d="M236 62 L238 68 L244 70 L238 72 L236 78 L234 72 L228 70 L234 68 Z" fill="#f0abfc" class="spark"/>
+            <path d="M62 228 L64 234 L70 236 L64 238 L62 244 L60 238 L54 236 L60 234 Z" fill="#c9b8ff" class="spark"/>
+            <circle cx="262" cy="196" r="2.5" fill="#ffd9a0" class="spark"/>
+            <circle cx="40" cy="86" r="2" fill="#f0abfc" class="spark"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 理念带 ============ -->
+  <section>
+    <div class="wrap">
+      <div class="idea-band reveal">
+        <div class="center" style="margin-bottom:26px">
+          <span class="kicker">Philosophy · 理念</span>
+          <p class="sub">照片的价值不应止步于「存起来」，而应该被「用起来」。从「物理提取」到「结构重组」，从「视觉美化」到「叙事化加工」。</p>
+        </div>
+        <div class="idea-steps">
+          <div class="idea-step"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="url(#idxg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 v8.5"/><path d="M8.5 8.5 L12 12 L15.5 8.5"/><path d="M4.5 15 v2.2 a2 2 0 0 0 2 2 h11 a2 2 0 0 0 2 -2 V15"/></svg></span><b>导入</b><span>上传 / 文件夹 / 手机相册直连</span></div>
+          <div class="idea-step"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="url(#idxg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 L14.5 9.5"/><path d="M17.5 3 l.75 2.05 2.05 .75 -2.05 .75 -.75 2.05 -.75 -2.05 -2.05 -.75 2.05 -.75 Z"/></svg></span><b>自动分类</b><span>AI 逐张识别，1 秒打标</span></div>
+          <div class="idea-step"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="url(#idxg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M8.2 12.3 l2.7 2.7 4.9 -5.2"/></svg></span><b>确认</b><span>掌控权始终在你手中</span></div>
+          <div class="idea-step"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="url(#idxg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.3 v2.6 M12 18.1 v2.6 M3.3 12 h2.6 M18.1 12 h2.6 M5.8 5.8 l1.9 1.9 M18.2 18.2 l-1.9 -1.9 M18.2 5.8 l-1.9 1.9 M5.8 18.2 l1.9 -1.9"/></svg></span><b>再创作</b><span>知识库 · 社交货币 · 个人作品</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 功能入口 ============ -->
+  <section id="portals">
+    <div class="wrap">
+      <div class="center reveal">
+        <span class="kicker">Portals · 六扇门</span>
+        <h2 class="title">每个功能，都可以亲手试一试</h2>
+        <p class="sub" style="margin-top:14px">点击下方任意卡片进入对应板块——不是图文介绍，而是可操作的功能演示。</p>
+        <div class="divider">✦ ✦ ✦</div>
+      </div>
+      <div class="portal-grid">
+        <a class="portal glass reveal" href="organize.html"><span class="glowline"></span>
+          <div class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="url(#idxg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 12.5 h-5.2 l-1.8 2.8 h-5 l-1.8 -2.8 H2.5"/><path d="M5.6 5.4 L2.5 12.5 V18.6 a2 2 0 0 0 2 2 h15 a2 2 0 0 0 2 -2 v-6.1 L18.4 5.4 A1.9 1.9 0 0 0 16.7 4.4 H7.3 A1.9 1.9 0 0 0 5.6 5.4 Z"/></svg></div>
+          <h4>智能整理<em>Organize</em></h4>
+          <p>把照片一次性导入，看 AI 如何数秒完成识别、打标与分类，还有离开前的废片挽留惊喜。</p>
+          <span class="go">进入整理台 →</span>
+        </a>
+        <a class="portal glass reveal d1" href="knowledge.html"><span class="glowline"></span>
+          <div class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="url(#idxg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.3" y="3.7" width="15.4" height="16.6" rx="1.9"/><path d="M9.2 3.7 v16.6"/><path d="M15 8.2 l.62 1.5 1.5 .62 -1.5 .62 -.62 1.5 -.62 -1.5 -1.5 -.62 1.5 -.62 Z" fill="url(#idxg)" stroke="none"/></svg></div>
+          <h4>AI 知识库<em>Knowledge</em></h4>
+          <p>课件截图自动生成结构化笔记与思维导图；实验照片交给赛博显微镜判读异常。</p>
+          <span class="go">进入知识库 →</span>
+        </a>
+        <a class="portal glass reveal d2" href="social.html"><span class="glowline"></span>
+          <div class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="url(#idxg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 a8.4 8.4 0 0 1 8.4 8.4 a8.4 8.4 0 0 1 -8.4 8.4 c-1.5 0 -2.9 -.37 -4.1 -1.03 L3.6 20.4 4.9 16.6 A8.4 8.4 0 0 1 3.6 12 a8.4 8.4 0 0 1 8.4 -8.4 Z"/><path d="M8.6 12 h.01 M12 12 h.01 M15.4 12 h.01" stroke-width="2.2"/></svg></div>
+          <h4>社交工坊<em>Social Lab</em></h4>
+          <p>废片成精、赛博斗图、盲盒社交、朋友圈助理、数字回忆录——五件叙事化加工神器。</p>
+          <span class="go">进入工坊 →</span>
+        </a>
+        <a class="portal glass reveal d3" href="gallery.html"><span class="glowline"></span>
+          <div class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="url(#idxg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2"/><circle cx="8.6" cy="9.2" r="1.6"/><path d="M4.8 17.8 l4.7 -4.7 3.2 3.2 2.6 -2.6 3.9 4.1"/></svg></div>
+          <h4>图片集<em>Collection</em></h4>
+          <p>把收藏归入主题合集，AI 自动撰写配文与心情短句，一键导出为可分享的文件。</p>
+          <span class="go">进入图片集 →</span>
+        </a>
+        <a class="portal glass reveal d4" href="showcase.html"><span class="glowline"></span>
+          <div class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="url(#idxg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 20.8 h17.2"/><path d="M5.6 20.8 v-9.8 M9.9 20.8 v-9.8 M14.1 20.8 v-9.8 M18.4 20.8 v-9.8"/><path d="M3.4 10.4 L12 3.4 L20.6 10.4 Z"/></svg></div>
+          <h4>作品展示网站<em>Showcase</em></h4>
+          <p>AI 专属风格生成、可拖动的 3D 画廊、AI 导览员，一键生成个人展示网站。</p>
+          <span class="go">进入作品网站 →</span>
+        </a>
+        <a class="portal glass reveal d5" href="#top" onclick="XIANG.toast('手机相册直连与电脑文件扫描将在客户端版本提供，当前可用本地上传体验');return false;">
+          <span class="glowline"></span>
+          <div class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="url(#idxg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.6 18.4 h2.8"/></svg></div>
+          <h4>多端导入<em>Connect</em></h4>
+          <p>网页拖拽上传已可用；电脑文件夹扫描与手机相册直连在产品规划中，敬请期待。</p>
+          <span class="go">了解详情 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 结语 ============ -->
+  <section style="padding-top:90px">
+    <div class="wrap center">
+      <span class="kicker reveal">Epilogue</span>
+      <p class="reveal d1" style="font-family:var(--serif);font-size:clamp(19px,2.6vw,27px);font-weight:600;letter-spacing:.12em;line-height:2;color:#f1ecff;max-width:760px;margin:20px auto 0">
+        相册是每个人最私密的记忆资产。<br>
+        AI 的使命不是替代拍照的人，而是让沉睡的照片<span style="background:linear-gradient(110deg,var(--lavender),var(--rose) 50%,var(--sky));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">重新被看见、被讲述、被使用</span>。
+      </p>
+      <div class="reveal d2" style="margin-top:36px"><a class="btn-main" href="organize.html">现在，导入你的照片 →</a></div>
+    </div>
+  </section>
+
+  <!-- ============ AI 引擎 · 模块权限与模型配置 ============ -->
+  <section id="ai-engine" style="padding-top:70px">
+    <div class="wrap">
+      <div class="center reveal">
+        <span class="kicker">AI Engine · 大模型</span>
+        <h2 class="title">哪些功能由大模型驱动</h2>
+        <p class="sub" style="margin:14px auto 0">全站采用统一的大模型网关：<b style="color:var(--rose)">只有下方列出的功能模块有权限调用大模型</b>，其余功能在本地完成，不上传任何数据。</p>
+      </div>
+      <div class="ai-grid">
+        <!-- 模块权限列表 -->
+        <div class="glass reveal d1" style="padding:30px 28px">
+          <h3 style="font-family:var(--serif);font-size:18px;color:#f1ecff;letter-spacing:.08em">模块权限一览</h3>
+          <div class="ai-mod-list" id="ai-mod-list"></div>
+          <p class="ai-note">✦ 大模型驱动：生成结果会标注来源模型。<br>未配置个人模型时，以下功能自动由后台内置体验模型「拾相 · 星语」提供——<b style="color:var(--lavender)">仅展示名字，参数一律不对外</b>。3D 画廊、生成式背景、照片分类规则、拼图绘制与导出等均为本地演示，不消耗模型额度。</p>
+        </div>
+        <!-- 配置入口 · 默认只显示一个按钮，点击后原地展开完整配置界面 -->
+        <div class="cfg-card glass reveal d2" style="text-align:center">
+          <button class="btn-main" id="btn-open-cfg" style="padding:18px 52px">⚙️ 配置大模型 ✦</button>
+          <div id="cfg-detail" style="display:none;text-align:left;margin-top:26px">
+            <div class="builtin-row">
+              <span class="b-ic">🪐</span>
+              <div><b>拾相 · 星语</b><span>网站后台内置体验模型 · 参数不对外展示</span></div>
+              <span class="b-status">● 可用</span>
+            </div>
+            <h3 style="font-family:var(--serif);font-size:18px;color:#f1ecff;letter-spacing:.08em;margin:6px 0 10px">配置你的专属大模型</h3>
+            <p style="font-size:13px;color:var(--ink-dim);margin-bottom:18px">只需两步：选择模型名称 + 输入 API Key，其余参数由网站自动填充；配置后全站 AI 功能即刻切换到你的模型。</p>
+            <div id="cfg-form-host"></div>
+            <p class="cfg-safe">🔒 API Key 仅存储在本地浏览器 localStorage，不会上传到拾相服务器；调用请求由你的浏览器直达所选模型服务。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>拾相 · AI 智能相册管家 — 产品构想方案 · 2026 年 11 月</p>
+  <p class="latin">Every Photo Deserves A Second Life</p>
+</footer>
+
+<script src="assets/app.js"></script>
+<script src="assets/ai.js"></script>
+<script src="assets/assistant.js"></script>
+<script>
+  XIANG.init('home');
+
+  /* ---------- AI 引擎区渲染 ---------- */
+  (function(){
+    const AI=XIANG.AI;
+    // 模块权限列表
+    const ICONS={notes:'🧠',micro:'🔬',story:'🎬',meme:'😹',mbti:'🎴',post:'✍️',memoir:'📔',caption:'🖼️',guide:'🤖'};
+    const LOCAL=[['🏛️','3D 画廊 / 生成式背景'],['📥','照片分类规则引擎'],['🎨','朋友圈拼图绘制'],['📦','图片集导出文件']];
+    document.getElementById('ai-mod-list').innerHTML=
+      Object.entries(AI.MODULES).map(([k,m])=>`<div class="ai-mod"><span class="m-ic">${ICONS[k]||'✦'}</span><b>${m.label}</b><span class="ai-badge on">✦ 大模型</span></div>`).join('')
+      + LOCAL.map(([ic,t])=>`<div class="ai-mod"><span class="m-ic">${ic}</span><b>${t}</b><span class="ai-badge off">本地演示</span></div>`).join('');
+
+    // 单按钮入口：点击后原地展开完整配置界面
+    const btn=document.getElementById('btn-open-cfg');
+    const detail=document.getElementById('cfg-detail');
+    let built=false;
+    btn.onclick=()=>{
+      const open=detail.style.display==='none';
+      if(open){
+        detail.style.display='block';
+        btn.textContent='收起配置 ∧';
+        if(!built){ XIANG.AI.buildConfigForm(document.getElementById('cfg-form-host')); built=true; }
+        XIANG.toast('✦ 已展开配置界面');
+      }else{
+        detail.style.display='none';
+        btn.textContent='⚙️ 配置大模型 ✦';
+      }
+    };
+  })();
+</script>
+</body>
+</html>
