@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作品展示网站 · 拾相</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+/* ============ 区块通用 ============ */
+.sc-block{padding:34px 36px;margin-bottom:52px}
+.sc-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:8px}
+.sc-head .kicker{margin-bottom:6px}
+.sc-head h3{font-family:var(--serif);font-size:21px;color:#f1ecff;font-weight:700;letter-spacing:.06em}
+.sc-desc{font-size:13px;color:var(--ink-faint);max-width:640px}
+
+/* ============ 首屏 · 照片池（替代原 hero 页头，视觉/交互对齐 gallery.html） ============ */
+.pool-top{padding-top:120px}
+.pool-lead{text-align:center;font-size:14px;color:var(--lavender);letter-spacing:.28em;margin-bottom:20px;
+  text-shadow:0 0 26px rgba(139,92,246,.55)}
+.pool-card{padding:30px 32px;margin-bottom:10px;scroll-margin-top:96px}
+.pc-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:6px}
+.pc-head b{font-family:var(--serif);font-size:18px;color:#f1ecff;font-weight:700;letter-spacing:.08em}
+.pc-head b .pc-ic{margin-right:8px}
+.pc-count{font-family:var(--latin);font-style:italic;font-size:14px;color:var(--rose);letter-spacing:.1em}
+.pc-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pc-sub{font-size:12.5px;color:var(--ink-faint);margin-bottom:18px}
+.pool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}
+.pool-item{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;border:2px solid transparent;
+  background:#14123a;transition:transform .35s,border-color .35s,box-shadow .35s;animation:itemin .45s ease}
+@keyframes itemin{from{opacity:0;transform:scale(.86) rotate(-2deg)}to{opacity:1;transform:none}}
+.pool-item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:transform .45s}
+.pool-item:hover{transform:translateY(-4px)}
+.pool-item:hover img{transform:scale(1.07)}
+.pool-item .pi-name{font-size:10px;color:var(--ink-faint);padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pool-item .pi-check{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;
+  background:rgba(10,10,30,.55);border:1px solid rgba(201,184,255,.4);transition:all .3s}
+.pool-item.sel{border-color:var(--rose);box-shadow:0 10px 30px -8px rgba(240,171,252,.55)}
+.pool-item.sel .pi-check{background:linear-gradient(135deg,var(--violet),var(--rose));border-color:transparent;
+  box-shadow:0 0 12px rgba(240,171,252,.8)}
+.pc-selbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  margin-top:18px;padding:13px 18px;border-radius:14px;font-size:13px;color:var(--ink-dim);
+  background:rgba(139,92,246,.09);border:1px dashed rgba(167,139,250,.35)}
+.pc-selbar b{color:var(--rose);font-family:var(--latin);font-style:italic;font-size:16px;padding:0 3px}
+
+/* ============ 区块1 · 生成式网页背景 ============ */
+.site-preview{position:relative;height:340px;border-radius:20px;overflow:hidden;margin:24px 0 20px;
+  border:1px solid var(--glass-brd-hi);box-shadow:0 24px 60px -22px rgba(20,10,60,.9)}
+.bp-layer{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.site-preview[data-theme="star"] .bp-star,
+.site-preview[data-theme="neon"] .bp-neon,
+.site-preview[data-theme="ink"] .bp-ink{opacity:1}
+/* ① 星空梦幻 */
+.bp-star{background:linear-gradient(180deg,var(--g-b0,#0a0e2e) 0%,var(--g-b1,#141040) 55%,var(--g-b2,#1c1044) 100%)}
+.bp-aurora{position:absolute;border-radius:50%;filter:blur(70px);mix-blend-mode:screen}
+.bp-aurora.pa1{width:420px;height:420px;left:-90px;top:-120px;background:radial-gradient(circle,var(--g-a1,rgba(139,92,246,.55)),transparent 65%);animation:drift1 12s ease-in-out infinite alternate}
+.bp-aurora.pa2{width:360px;height:360px;right:-70px;bottom:-110px;background:radial-gradient(circle,var(--g-a2,rgba(96,165,250,.5)),transparent 65%);animation:drift2 14s ease-in-out infinite alternate}
+.bp-stars i{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:var(--g-sp,#fff);animation:twinkle 3s ease-in-out infinite}
+/* ② 赛博霓虹 */
+.bp-neon{background:linear-gradient(180deg,var(--g-b0n,#070114) 0%,var(--g-b1n,#0d0230) 60%,var(--g-b2n,#160339) 100%)}
+.neon-grid{position:absolute;inset:0;
+  background-image:linear-gradient(var(--g-grid1,rgba(255,60,214,.28)) 1px,transparent 1px),linear-gradient(90deg,var(--g-grid2,rgba(0,238,255,.24)) 1px,transparent 1px);
+  background-size:46px 46px;animation:gridmove 2.6s linear infinite}
+@keyframes gridmove{to{background-position:46px 46px}}
+.neon-scan{position:absolute;left:0;right:0;top:-90px;height:90px;
+  background:linear-gradient(180deg,transparent,var(--g-scan1,rgba(0,238,255,.16)) 55%,var(--g-scan2,rgba(0,238,255,.5)));
+  filter:blur(1px);animation:neonscan 3.4s linear infinite}
+@keyframes neonscan{to{top:100%}}
+.neon-glowline{position:absolute;left:8%;right:8%;bottom:26%;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--g-glow1,rgba(255,60,214,.85)),var(--g-glow2,rgba(0,238,255,.85)),transparent);
+  box-shadow:0 0 18px var(--g-glow1,rgba(255,60,214,.85)),0 0 34px var(--g-glow2,rgba(0,238,255,.85))}
+/* ③ 水墨流动 */
+.bp-ink{background:linear-gradient(165deg,var(--g-b0i,#f8f4ea) 0%,var(--g-b1i,#efe7d6) 100%)}
+.ink-cloud{position:absolute;border-radius:50%;filter:blur(28px);
+  background:radial-gradient(closest-side,var(--g-ink,rgba(45,45,60,.5)),var(--g-ink2,rgba(45,45,60,0)) 72%)}
+.ink-cloud.c1{width:340px;height:230px;left:6%;top:18%;animation:inkdrift 16s ease-in-out infinite alternate}
+.ink-cloud.c2{width:280px;height:200px;right:4%;bottom:8%;animation:inkdrift 20s ease-in-out infinite alternate-reverse}
+.ink-cloud.c3{width:200px;height:160px;left:44%;bottom:24%;opacity:.6;animation:inkdrift 24s ease-in-out infinite alternate}
+@keyframes inkdrift{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,-26px) scale(1.18)}}
+.ink-drop{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--g-inkd1,rgba(35,35,50,.75)) 0%,var(--g-inkd2,rgba(35,35,50,.28)) 55%,transparent 72%);
+  transform:scale(.15);opacity:0;animation:inkspread 7s ease-out infinite}
+.ink-drop.d1{width:150px;height:150px;left:22%;top:34%}
+.ink-drop.d2{width:110px;height:110px;right:18%;top:20%;animation-delay:3.4s}
+@keyframes inkspread{0%{transform:scale(.15);opacity:0}18%{opacity:.85}70%{transform:scale(1);opacity:.28}100%{transform:scale(1.25);opacity:0}}
+/* 预览框内容 */
+.bp-content{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.bp-kicker{font-family:var(--latin);font-style:italic;font-size:12px;letter-spacing:.4em;margin-bottom:12px;color:var(--rose);transition:color .8s}
+.bp-title{font-family:var(--disp);font-size:clamp(26px,4.4vw,42px);letter-spacing:.14em;font-weight:400;transition:all .8s}
+.bp-sub{font-size:14px;margin-top:10px;color:var(--ink-dim);transition:color .8s}
+.site-preview[data-theme="star"] .bp-title{background:linear-gradient(105deg,#f3efff,var(--lavender) 60%,var(--sky));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 40px rgba(139,92,246,.45)}
+.site-preview[data-theme="neon"] .bp-title{color:#fff;text-shadow:0 0 10px #ff3cd6,0 0 30px rgba(255,60,214,.9),0 0 60px rgba(0,238,255,.7)}
+.site-preview[data-theme="neon"] .bp-sub{color:#9feaf5;text-shadow:0 0 12px rgba(0,238,255,.8)}
+.site-preview[data-theme="ink"] .bp-title{color:#2c2a38;text-shadow:0 2px 14px rgba(60,55,45,.3)}
+.site-preview[data-theme="ink"] .bp-sub{color:#6b6455}
+.site-preview[data-theme="ink"] .bp-kicker{color:#a4926a}
+.bp-tag{position:absolute;z-index:6;bottom:14px;left:16px;font-size:11px;letter-spacing:.18em;padding:6px 14px;border-radius:99px;
+  color:var(--lavender);background:rgba(10,10,34,.55);border:1px solid var(--glass-brd);backdrop-filter:blur(6px);transition:all .8s}
+.site-preview[data-theme="ink"] .bp-tag{color:#5a5243;background:rgba(255,255,255,.55);border-color:rgba(90,80,60,.35)}
+.theme-btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* AI 生成层：粒子画布 / 加载态 / 色彩基因报告 */
+.gen-canvas{position:absolute;inset:0;z-index:1;pointer-events:none}
+.gen-loading{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:rgba(8,6,26,.72);backdrop-filter:blur(4px)}
+.gen-loading.show{display:flex}
+.gl-ic{font-size:30px;animation:glspin 1.6s linear infinite}
+@keyframes glspin{to{transform:rotate(360deg)}}
+.gen-loading-txt{font-size:12px;letter-spacing:.22em;color:var(--lavender)}
+.gl-bar{width:180px;height:3px;border-radius:99px;background:rgba(167,139,250,.18);overflow:hidden}
+.gl-bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,transparent,var(--lavender),transparent);animation:glslide 1.1s ease-in-out infinite}
+@keyframes glslide{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+.gen-report{display:none;align-items:center;gap:14px;flex-wrap:wrap;margin:-6px 0 18px;padding:12px 18px;border-radius:14px;
+  background:rgba(139,92,246,.08);border:1px dashed rgba(167,139,250,.4);font-size:12px;color:var(--ink-dim)}
+.gen-report .sw{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.35);box-shadow:0 0 10px rgba(167,139,250,.5);flex:none}
+.gen-report b{color:var(--lavender);letter-spacing:.06em}
+.gen-report .gr-badge{margin-left:auto;font-size:11px;color:var(--ink-faint);letter-spacing:.06em}
+.gen-report .btn-mini{padding:4px 12px;font-size:11px}
+.theme-sep{font-size:11px;color:var(--ink-faint);letter-spacing:.14em}
+/* 生成来源菜单（按钮下方纵向下拉） */
+.gen-menu-wrap{position:relative;display:inline-flex}
+.gen-menu{position:absolute;top:calc(100% + 10px);left:0;z-index:20;display:none;flex-direction:column;min-width:230px;
+  padding:8px;border-radius:14px;background:rgba(16,12,44,.94);border:1px solid var(--glass-brd-hi);
+  box-shadow:0 20px 50px -12px rgba(0,0,0,.8);backdrop-filter:blur(8px)}
+.gen-menu.show{display:flex;animation:menuin .22s ease}
+@keyframes menuin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.gen-opt{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:0;border-radius:10px;background:transparent;
+  color:var(--ink-dim);font-size:13px;text-align:left;cursor:pointer;transition:background .2s,color .2s;font-family:inherit}
+.gen-opt:hover{background:rgba(139,92,246,.16);color:#f1ecff}
+/* 菜单选项的线性描边图标（lavender / rose 双色） */
+.gen-opt .go-ic{width:18px;height:18px;flex:none}
+.gen-opt .ic-lav{stroke:var(--lavender);filter:drop-shadow(0 0 4px rgba(167,139,250,.5))}
+.gen-opt .ic-rose{stroke:var(--rose);filter:drop-shadow(0 0 4px rgba(240,171,252,.5))}
+/* 主按钮旁的「来源 ▾」小开关：打开图片来源下拉菜单 */
+.gen-caret{margin-left:8px}
+/* 站点导出工具条 */
+.site-export{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 30px}
+.site-export .btn-main,.site-export .btn-ghost{display:inline-flex;align-items:center;gap:8px}
+.site-export .bi{width:16px;height:16px;flex:none}
+.site-export .btn-main .bi{stroke:#fff;filter:drop-shadow(0 0 5px rgba(255,255,255,.55))}
+.site-export .btn-ghost .bi{stroke:var(--lavender)}
+.exp-note{font-size:11.5px;color:var(--ink-faint);letter-spacing:.04em;word-break:break-all}
+.exp-note a{color:var(--lavender)}
+/* 区块内小节标题（3D 画廊并入 8.1） */
+.gallery-sub{margin:36px 0 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.gallery-sub h4{font-family:var(--serif);font-size:17px;color:#f1ecff;letter-spacing:.08em}
+.gallery-sub span{font-size:12px;color:var(--ink-faint)}
+
+/* ============ 站点内展厅 · 3D 画廊（并入 8.1） ============
+   主题联动：墙面渐变 / 相框描边 / 射灯色全部走 CSS 变量，
+   由 8.1 的生成流程（AI 专属主题或系统风格）写入。 */
+.g3d{--g3d-tint:139,92,246;      /* 墙面氛围/网格/辉光 · 主色 rgb 三元组 */
+  --g3d-frame:201,184,255;       /* 相框描边 · rgb 三元组 */
+  --g3d-lamp:255,244,214;        /* 射灯暖光 · rgb 三元组 */
+  --g3d-w1:#171244;--g3d-w2:#100d34;   /* 后墙渐变 */
+  --g3d-s1:#221a5e;--g3d-s2:#120e38;   /* 侧墙渐变 */
+  position:relative;height:460px;border-radius:20px;overflow:hidden;margin:24px 0 10px;cursor:grab;touch-action:none;
+  background:radial-gradient(900px 420px at 50% 8%,rgba(60,40,130,.5),rgba(7,8,30,.98) 70%);border:1px solid var(--glass-brd)}
+.g3d.dragging{cursor:grabbing}
+.g3d-scene{position:absolute;inset:0;perspective:1080px;perspective-origin:50% 42%}
+.g3d-world{position:absolute;left:50%;top:52%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.wall{position:absolute;transform-style:preserve-3d}
+.w-floor{width:920px;height:620px;left:-460px;top:-310px;transform:translateY(190px) rotateX(90deg);
+  background:
+    radial-gradient(60% 55% at 50% 50%,rgba(var(--g3d-tint),.20),transparent 72%),
+    linear-gradient(rgba(var(--g3d-tint),.14) 1px,transparent 1px) 0 0/100% 46px,
+    linear-gradient(90deg,rgba(var(--g3d-tint),.14) 1px,transparent 1px) 0 0/46px 100%,
+    linear-gradient(180deg,#0d0b28,#0a0920)}
+.w-ceiling{width:920px;height:620px;left:-460px;top:-310px;transform:translateY(-190px) rotateX(-90deg);
+  background:linear-gradient(180deg,#050415,#0a0824)}
+.w-back{width:920px;height:380px;left:-460px;top:-190px;transform:translateZ(-310px);
+  background:linear-gradient(180deg,var(--g3d-w1) 0%,var(--g3d-w2) 100%);
+  box-shadow:inset 0 -70px 90px -60px rgba(var(--g3d-tint),.5)}
+.w-left{width:620px;height:380px;left:-310px;top:-190px;transform:translateX(-460px) rotateY(90deg);
+  background:linear-gradient(90deg,var(--g3d-s1) 0%,var(--g3d-s2) 100%)}
+.w-right{width:620px;height:380px;left:-310px;top:-190px;transform:translateX(460px) rotateY(-90deg);
+  background:linear-gradient(-90deg,var(--g3d-s1) 0%,var(--g3d-s2) 100%)}
+.w-floor::after,.w-back::after,.w-left::after,.w-right::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 34px,rgba(var(--g3d-frame),.05) 34px 35px)}
+.gframe{position:absolute;width:150px;background:#0c0a28;border:3px solid rgba(var(--g3d-frame),.4);border-radius:4px;
+  padding:6px 6px 8px;box-shadow:0 0 0 1px rgba(var(--g3d-tint),.3),0 18px 44px -12px rgba(0,0,0,.85),0 0 26px rgba(var(--g3d-tint),.35);
+  transition:box-shadow .4s,border-color .4s;animation:framing .8s ease both}
+@keyframes framing{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gframe:hover{border-color:var(--rose);box-shadow:0 0 0 1px rgba(240,171,252,.5),0 18px 44px -12px rgba(0,0,0,.85),0 0 34px rgba(240,171,252,.6)}
+.gframe img{width:100%;height:158px;object-fit:cover;display:block;border-radius:2px;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.gframe .gf-name{font-size:9px;color:rgba(var(--g3d-frame),.9);letter-spacing:.05em;margin-top:6px;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none}
+.gf-lamp{position:absolute;width:120px;height:20px;left:50%;transform:translateX(-50%);
+  background:radial-gradient(50% 100% at 50% 0%,rgba(var(--g3d-lamp),.85),transparent 80%);pointer-events:none}
+.g3d-hint{position:absolute;z-index:8;left:50%;bottom:14px;transform:translateX(-50%);
+  font-size:12px;letter-spacing:.16em;color:var(--lavender);padding:8px 18px;border-radius:99px;
+  background:rgba(10,10,34,.6);border:1px solid var(--glass-brd);backdrop-filter:blur(6px);pointer-events:none;
+  white-space:nowrap;animation:glowpulse 3s ease-in-out infinite}
+.g3d-auto{position:absolute;z-index:8;top:14px;right:14px}
+
+/* 区块3 · AI 导览员的浮窗样式已抽取为全站组件 assets/assistant.js（悬浮球 + 面板） */
+@media(max-width:640px){
+  .sc-block{padding:26px 20px}.coll-cards{padding:20px}
+  .site-preview{height:250px;border-radius:16px}
+  .bp-title{font-size:24px}
+  .pool-top{padding-top:104px}
+  .pool-lead{font-size:12px;letter-spacing:.16em;margin-bottom:14px}
+  .pool-card{padding:20px 16px}
+  .pool-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+  .pool-item .pi-name{font-size:9px;padding:4px 6px}
+  .g3d{height:330px;border-radius:16px}
+  .gframe{width:124px}
+  .gframe img{height:130px}
+  .g3d-hint{font-size:11px;padding:7px 14px;max-width:calc(100% - 28px);white-space:normal;text-align:center}
+}
+/* 可编辑空白字段 */
+[contenteditable]{outline:none;cursor:text}
+[contenteditable][data-ph]:empty::before{content:attr(data-ph);opacity:.4;pointer-events:none}
+[contenteditable]:focus{background:rgba(139,92,246,.08);border-radius:6px;box-shadow:0 0 0 1px rgba(167,139,250,.35)}
+</style>
+</head>
+<body data-page="showcase">
+<header id="site-nav"></header>
+
+<main>
+  <!-- 首屏 · 照片池（替代原 hero 页头：不再保留大标题，直接选照片生成） -->
+  <div class="wrap pool-top">
+    <p class="pool-lead reveal">✦ 选择照片，生成你的专属风格站</p>
+    <section class="glass pool-card reveal" id="pool-card">
+      <div class="pc-head">
+        <b><span class="pc-ic">🖼️</span>照片池</b>
+        <div class="pc-tools">
+          <span class="pc-count" id="pool-count"></span>
+          <button class="btn-mini" id="btn-clear">清空选择</button>
+          <button class="btn-mini on" id="btn-pool-upload">上传照片</button>
+        </div>
+      </div>
+      <p class="pc-sub">点击照片即可选中 / 取消，选中后会亮起描边光晕；下方 Feature 8.1 会依据已选照片生成专属风格站。</p>
+      <div class="pool-grid" id="pool-grid"></div>
+      <div class="pc-selbar">
+        <span>已选 <b id="sel-count">0</b> 张照片，接下来点击下方「根据图片内容生成」吧</span>
+        <span style="font-family:var(--latin);font-style:italic;color:var(--lavender)">selected · <span id="sel-count2">0</span></span>
+      </div>
+      <input type="file" id="pool-upload" accept="image/*" multiple hidden>
+    </section>
+  </div>
+
+  <div class="wrap" style="padding-bottom:80px">
+    <!-- ① 生成式网页背景 -->
+    <section class="glass sc-block reveal">
+      <div class="sc-head">
+        <div>
+          <span class="kicker">Feature 8.1 · Generative Portfolio Site</span>
+          <h3>AI 作品展示网站</h3>
+          <p class="sc-desc">不用死板的静态模板——AI 读取图片集的色彩基因（真实像素分析），实时生成网页的背景色、动态光效与底层粒子动画；在下方预览框内即可查看使用这套作品网站，也能一键带走它的代码压缩包与网站链接。</p>
+        </div>
+        <div class="theme-btns">
+          <span class="gen-menu-wrap">
+            <button class="btn-main" id="btn-gen">✦ 根据图片内容生成</button>
+            <button class="btn-mini gen-caret" id="btn-gen-caret" aria-label="更多图片来源">来源 ▾</button>
+            <span class="gen-menu" id="gen-menu">
+              <button class="gen-opt" data-src="library">
+                <svg class="go-ic ic-lav" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="14.8" cy="9.6" r="1.8"/><path d="M3.9 16.4 l4-4.1 a1.7 1.7 0 0 1 2.4 0 l3.2 3.2"/><path d="M13.7 15 l1.7-1.7 a1.7 1.7 0 0 1 2.4 0 l2.5 2.5"/></svg>
+                全选照片池并生成</button>
+              <button class="gen-opt" data-src="upload">
+                <svg class="go-ic ic-rose" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.8 V4.6"/><path d="M7.6 9 L12 4.6 L16.4 9"/><path d="M4.4 14.8 v3.4 a1.9 1.9 0 0 0 1.9 1.9 h11.4 a1.9 1.9 0 0 0 1.9 -1.9 v-3.4"/></svg>
+                上传图片</button>
+            </span>
+          </span>
+          <span class="theme-sep">AI 依据照片池已选照片生成主题，或直接使用系统风格</span>
+          <button class="btn-mini" data-theme="star">🌌 星空</button>
+          <button class="btn-mini" data-theme="neon">🌆 霓虹</button>
+          <button class="btn-mini" data-theme="ink">🖌️ 水墨</button>
+        </div>
+      </div>
+      <div class="site-preview" id="site-preview" data-theme="star">
+        <div class="bp-layer bp-star">
+          <div class="bp-aurora pa1"></div><div class="bp-aurora pa2"></div>
+          <div class="bp-stars" id="bp-stars"></div>
+        </div>
+        <div class="bp-layer bp-neon">
+          <div class="neon-grid"></div><div class="neon-glowline"></div><div class="neon-scan"></div>
+        </div>
+        <div class="bp-layer bp-ink">
+          <span class="ink-cloud c1"></span><span class="ink-cloud c2"></span><span class="ink-cloud c3"></span>
+          <span class="ink-drop d1"></span><span class="ink-drop d2"></span>
+        </div>
+        <canvas class="gen-canvas" id="gen-canvas"></canvas>
+        <div class="bp-content">
+          <span class="bp-kicker" contenteditable data-ph="PORTFOLIO · 年份"></span>
+          <h3 class="bp-title" contenteditable data-ph="点击输入站点标题"></h3>
+          <p class="bp-sub" contenteditable data-ph="点击输入一句话简介"></p>
+        </div>
+        <span class="bp-tag" id="bp-tag">当前主题 · 星空梦幻</span>
+        <div class="gen-loading" id="gen-loading">
+          <span class="gl-ic">🪄</span>
+          <span class="gen-loading-txt">正在解读图片集的色彩基因…</span>
+          <span class="gl-bar"><i></i></span>
+        </div>
+      </div>
+      <div class="gen-report" id="gen-report"></div>
+      <div class="site-export">
+        <button class="btn-main" id="btn-pack"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 v10.6"/><path d="M7.6 10.4 L12 14.8 L16.4 10.4"/><path d="M4.6 15.4 v3 a1.8 1.8 0 0 0 1.8 1.8 h11.2 a1.8 1.8 0 0 0 1.8 -1.8 v-3"/></svg>下载网站代码包</button>
+        <button class="btn-ghost" id="btn-link"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 13.6 a4.1 4.1 0 0 0 5.8 0 l2.9-2.9 a4.1 4.1 0 0 0 -5.8 -5.8 l-1.4 1.4"/><path d="M13.6 10.4 a4.1 4.1 0 0 0 -5.8 0 l-2.9 2.9 a4.1 4.1 0 0 0 5.8 5.8 l1.4 -1.4"/></svg>获取网站链接</button>
+        <span class="exp-note" id="exp-note">代码包内含独立可运行的 index.html（内嵌样式与 base64 图片）；链接为临时预览地址，正式上线请用代码包部署</span>
+      </div>
+
+      <!-- 站点内展厅 · 3D 画廊（8.2 并入 8.1） -->
+      <div class="gallery-sub">
+        <h4>🖼️ 站点内展厅 · 3D 画廊</h4>
+        <span>纯 CSS 3D 搭建的展厅，你的照片已挂上三面墙——按住鼠标或手指拖动，即可环视整个房间。与上方 AI 生成主题联动，风格随所选照片变化。</span>
+      </div>
+      <div class="g3d" id="g3d">
+        <div class="g3d-scene">
+          <div class="g3d-world" id="g3d-world">
+            <div class="wall w-ceiling"></div>
+            <div class="wall w-floor"></div>
+            <div class="wall w-back" data-wall="back"></div>
+            <div class="wall w-left" data-wall="left"></div>
+            <div class="wall w-right" data-wall="right"></div>
+          </div>
+        </div>
+        <button class="btn-mini g3d-auto" id="btn-auto">🛸 自动巡游：关</button>
+        <div class="g3d-hint">🖱️ 拖动以 360° 环视画廊</div>
+      </div>
+    </section>
+
+    <!-- ③ 全站 AI 小助手 -->
+    <section class="glass sc-block reveal">
+      <div class="sc-head">
+        <div>
+          <span class="kicker">Feature 8.3 · AI Guide</span>
+          <h3>全站 AI 小助手</h3>
+          <p class="sc-desc">右下角随时召唤「小相」——它已部署在拾相的每个页面：结合当前页面与相册照片回答问题，还会告诉你哪里能用大模型。</p>
+        </div>
+        <button class="btn-main" id="btn-call-guide">召唤小助手 ✦</button>
+      </div>
+      <div class="f-list" style="margin-top:16px">
+        <li><span class="li-dot">💬</span>点开右下角浮窗，小相会打字机式说出欢迎语</li>
+        <li><span class="li-dot">🧠</span>试试四个建议问题，或直接输入任何想问的</li>
+        <li><span class="li-dot">🛰️</span>回答统一经由大模型网关生成，异常时自动回退内置体验模型</li>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 页间导航 -->
+  <div class="page-nav">
+    <a href="gallery.html"><div class="pn-label">← Back</div><div class="pn-title">图片集 · 收藏与配文</div></a>
+    <a class="next" href="index.html"><div class="pn-label">Next →</div><div class="pn-title">返回首页 · 完成演示之旅</div></a>
+  </div>
+</main>
+
+<!-- AI 导览员浮窗已抽取为全站组件 assets/assistant.js（右下角悬浮球 + 面板，由组件自动注入） -->
+
+<footer>
+  <p>拾相 · AI 智能相册管家 — 作品展示网站</p>
+  <p class="latin">Generate · Wander · Connect</p>
+</footer>
+
+<script src="assets/app.js"></script>
+<script src="assets/ai.js"></script>
+<script src="assets/assistant.js"></script>
+<script>
+(function(){
+  XIANG.init('showcase');
+
+  const $=(s,el=document)=>el.querySelector(s);
+  const $$=(s,el=document)=>el.querySelectorAll(s);
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let photos=XIANG.loadPhotos();   // 共享图片集（上传路径会并入并持久化）
+  const selected=new Set();                      // 照片池已选照片 id 集合
+  const selectedPhotos=()=>photos.filter(p=>selected.has(p.id));   // 按池顺序取已选照片
+
+  /* ============================================================
+     首屏 · 照片池（替代原 hero 页头，视觉/交互对齐 gallery.html）
+     点击缩略图选中 / 取消并维护 selected；上传与清空后重渲染
+     （保留已选）；生成流程与 3D 画廊墙面都跟随 selected。
+     ============================================================ */
+  const poolGrid=$('#pool-grid'), poolFile=$('#pool-upload'), poolCard=$('#pool-card');
+  function renderPool(){
+    poolGrid.innerHTML='';
+    if(!photos.length){
+      poolGrid.innerHTML='<p class="pc-sub" style="padding:10px 2px">照片池还是空的 · 点击右上角「上传照片」添加你自己的照片</p>';
+    }
+    photos.forEach(p=>{
+      const el=document.createElement('div');
+      el.className='pool-item'+(selected.has(p.id)?' sel':'');
+      el.innerHTML=`<img src="${p.url}" alt="${esc(p.name)}" loading="lazy">
+        <span class="pi-check">${selected.has(p.id)?'✓':''}</span>
+        <div class="pi-name" title="${esc(p.name)}">${esc(p.name)}</div>`;
+      el.onclick=()=>{
+        selected.has(p.id)?selected.delete(p.id):selected.add(p.id);
+        el.classList.toggle('sel');
+        $('.pi-check',el).textContent=selected.has(p.id)?'✓':'';
+        updateSelBar();
+        buildGalleryFrames(selectedPhotos());    // 3D 画廊墙面实时跟随已选照片
+      };
+      poolGrid.appendChild(el);
+    });
+    $('#pool-count').textContent=`pool · ${photos.length} photos`;
+    updateSelBar();
+  }
+  function updateSelBar(){
+    $('#sel-count').textContent=selected.size;
+    $('#sel-count2').textContent=selected.size;
+  }
+  // 上传照片：读入 → 并入共享图片集并持久化 → 重渲染照片池（保留已选）
+  XIANG.bindUpload($('#btn-pool-upload'), poolFile);
+  $('#btn-pool-upload').onclick=()=>poolFile.click();
+  poolFile.onchange=e=>{
+    const files=Array.from(e.target.files||[]);
+    if(!files.length)return;
+    XIANG.readFiles(files,list=>{
+      if(!list.length){ XIANG.toast('没有读到可用的图片文件'); return; }
+      photos=photos.concat(list);
+      XIANG.savePhotos(photos);
+      renderPool();
+      XIANG.toast('已加入 '+list.length+' 张照片 · 勾选后点击下方「根据图片内容生成」吧');
+    });
+    poolFile.value='';
+  };
+  // 清空选择：清空 selected 并重渲染（画廊墙面同步清空）
+  $('#btn-clear').onclick=()=>{
+    selected.clear();
+    renderPool();
+    buildGalleryFrames(selectedPhotos());
+    XIANG.toast('已清空选择');
+  };
+
+  /* ============================================================
+     区块 1 · 生成式网页背景（8.1）
+     文档要求：不用死板的静态模板，根据用户上传的图片集，
+     AI 实时生成网页的背景色、动态光效与底层粒子动画。
+     实现：真实像素色彩基因分析 → 设计引擎生成 CSS 变量与粒子参数
+     → 大模型命名设计说明（经 ai.js 网关，离线自动回退内置模型）。
+     ============================================================ */
+  const preview=$('#site-preview'), bpTag=$('#bp-tag');
+  const reportEl=$('#gen-report'), loadEl=$('#gen-loading');
+  const gc=$('#gen-canvas'), gctx=gc.getContext('2d');
+  const THEME_NAMES={star:'星空梦幻',neon:'赛博霓虹',ink:'水墨流动'};
+
+  // 星空层：撒一把 CSS 星点（与画布粒子叠加）
+  const starHost=$('#bp-stars');
+  for(let i=0;i<46;i++){
+    const s=document.createElement('i');
+    s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*3).toFixed(1)+'s';
+    s.style.animationDuration=(2+Math.random()*3).toFixed(1)+'s';
+    starHost.appendChild(s);
+  }
+
+  /* ============================================================
+     3D 画廊 · 主题联动核心（改动 B，供 8.1 生成流程调用）
+     墙面渐变 / 相框描边 / 射灯色全部写入 #g3d 的 CSS 变量；
+     照片组刷新复用同一组生成来源。
+     ============================================================ */
+  const g3dEl=$('#g3d'), world=$('#g3d-world');
+  // 系统风格对应的画廊主/辅色（与 defaultParticles 同源）
+  const G3D_PRESETS={
+    star:['rgb(167,139,250)','rgb(125,211,252)'],
+    neon:['rgb(255,60,214)','rgb(0,238,255)'],
+    ink: ['rgb(152,146,170)','rgb(236,230,214)'],   // 水墨：宣纸灰紫 + 暖米
+  };
+  const rgbArr=c=>(String(c).match(/\d+/g)||[139,92,246]).slice(0,3).map(Number);
+  const mixCh=(a,b,w)=>a.map((v,i)=>Math.round(v*w+b[i]*(1-w)));   // 颜色按权重 w 混合
+  const tri=a=>a.join(',');
+  // 把主题色写入画廊 CSS 变量：墙面渐变 / 相框描边 / 灯光点颜色
+  function setGalleryTheme(c1,c2){
+    const A=rgbArr(c1),B=rgbArr(c2),st=g3dEl.style;
+    st.setProperty('--g3d-tint',tri(A));                            // 墙面氛围/网格/辉光
+    st.setProperty('--g3d-frame',tri(mixCh(A,[255,255,255],0.45))); // 相框描边 = 主色提亮
+    st.setProperty('--g3d-lamp', tri(mixCh(B,[255,255,255],0.70))); // 射灯 = 辅色提亮偏白
+    st.setProperty('--g3d-w1','rgb('+tri(mixCh(A,[14,11,44],0.22))+')');  // 后墙渐变
+    st.setProperty('--g3d-w2','rgb('+tri(mixCh(A,[12,9,36],0.12))+')');
+    st.setProperty('--g3d-s1','rgb('+tri(mixCh(A,[20,16,60],0.28))+')');  // 侧墙渐变
+    st.setProperty('--g3d-s2','rgb('+tri(mixCh(A,[16,12,46],0.14))+')');
+  }
+  // 墙面布局：左 3 / 后 2 / 右 3
+  const GALLERY_LAYOUT=[
+    ['left',  [42,233,424]],   // 左墙 x 坐标
+    ['back',  [280,490]],      // 后墙
+    ['right', [42,233,424]],   // 右墙
+  ];
+  // 用指定照片组重建三面墙的相框
+  function buildGalleryFrames(list){
+    $$('.gframe').forEach(f=>f.remove());
+    const frames=list.slice(0,8);
+    let fi=0;
+    GALLERY_LAYOUT.forEach(([wallKey,xs])=>{
+      const wall=$(`.w-${wallKey}`);
+      xs.forEach(x=>{
+        const p=frames[fi++]; if(!p)return;
+        const f=document.createElement('div');
+        f.className='gframe';
+        f.style.left=x+'px'; f.style.top='64px';
+        f.style.animationDelay=(fi*0.08)+'s';
+        f.innerHTML=`<span class="gf-lamp" style="top:-16px"></span>
+          <img src="${p.url}" alt="${esc(p.name)}">
+          <div class="gf-name" title="${esc(p.name)}">${esc(p.name)}</div>`;
+        wall.appendChild(f);
+      });
+    });
+    const hint=$('.g3d-hint');
+    if(hint) hint.textContent=frames.length
+      ? '🖱️ 拖动以 360° 环视画廊'
+      : '画廊还空着 · 在上方照片池勾选照片，即可挂上三面墙';
+  }
+
+  /* ---------- ① 色彩基因分析：图片降采样到 40×40，统计 HSL 直方图 ---------- */
+  function loadImage(url){
+    return new Promise(res=>{
+      const im=new Image();
+      im.onload=()=>res(im.naturalWidth?im:null);
+      im.onerror=()=>res(null);
+      setTimeout(()=>res(im.naturalWidth?im:null),1500);
+      im.src=url;
+    });
+  }
+  function rgb2hsl(r,g,b){
+    r/=255;g/=255;b/=255;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn,l=(mx+mn)/2;
+    const denom=1-Math.abs(2*l-1);
+    const s=denom<1e-6?0:dd/denom;
+    let h=0;
+    if(dd>0){
+      if(mx===r)h=((g-b)/dd+6)%6*60;
+      else if(mx===g)h=(b-r)/dd*60+120;
+      else h=(r-g)/dd*60+240;
+    }
+    return [h,s,l];
+  }
+  async function analyzePhotos(list){
+    const S=40, cvs=document.createElement('canvas');
+    cvs.width=S; cvs.height=S;
+    const cx=cvs.getContext('2d',{willReadFrequently:true});
+    const hueW=new Float32Array(12);
+    let satSum=0,lightSum=0,dark=0,total=0;
+    for(const p of list.slice(0,6)){
+      const im=await loadImage(p.url);
+      if(!im) continue;
+      const sc=Math.max(S/im.naturalWidth,S/im.naturalHeight); // cover 裁剪
+      const w=im.naturalWidth*sc,h=im.naturalHeight*sc;
+      cx.clearRect(0,0,S,S);
+      cx.drawImage(im,(S-w)/2,(S-h)/2,w,h);
+      let data;
+      try{ data=cx.getImageData(0,0,S,S).data; }catch(_){ continue; }
+      for(let i=0;i<data.length;i+=4){
+        const [h,s,l]=rgb2hsl(data[i],data[i+1],data[i+2]);
+        total++;
+        hueW[Math.min(11,Math.floor(h/30))]+=s*(0.25+l*0.75); // 饱和度与明度加权
+        satSum+=s; lightSum+=l;
+        if(l<0.28)dark++;
+      }
+    }
+    if(!total)return null;
+    const sum=hueW.reduce((a,b)=>a+b,0);
+    const bins=Array.from(hueW).map((w,i)=>({i,w:w/(sum||1)})).sort((a,b)=>b.w-a.w);
+    return {n:list.slice(0,6).length, hueW, sat:satSum/total, light:lightSum/total,
+            darkRatio:dark/total, samples:total, topBins:bins.slice(0,3), avgHue:bins[0].i*30+15};
+  }
+
+  /* ---------- ② 设计引擎：色彩基因 → 21 个 CSS 变量 + 粒子参数 ---------- */
+  const GEN_VARS=['--g-b0','--g-b1','--g-b2','--g-a1','--g-a2','--g-sp',
+    '--g-b0n','--g-b1n','--g-b2n','--g-grid1','--g-grid2','--g-glow1','--g-glow2','--g-scan1','--g-scan2',
+    '--g-b0i','--g-b1i','--g-ink','--g-ink2','--g-inkd1','--g-inkd2'];
+  function hsl2rgb(h,s,l){
+    h=((h%360)+360)%360;
+    const C=(1-Math.abs(2*l-1))*s, X=C*(1-Math.abs((h/60)%2-1)), m=l-C/2;
+    let r,g,b;
+    if(h<60){r=C;g=X;b=0}else if(h<120){r=X;g=C;b=0}
+    else if(h<180){r=0;g=C;b=X}else if(h<240){r=0;g=X;b=C}
+    else if(h<300){r=X;g=0;b=C}else{r=C;g=0;b=X}
+    return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];
+  }
+  const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+  const withA=(cs,a)=>{const m=cs.match(/\d+/g)||[0,0,0];
+    return `rgba(${m[0]},${m[1]},${m[2]},${a})`;};
+  function paintStar(V,f,c1,c2,c3){
+    const H=(bin,dh)=>(bin?bin.i*30+15:f.avgHue)+dh;
+    V['--g-b0']=rgb(hsl2rgb(H(f.topBins[0],0),  Math.min(1,f.sat*1.5+0.3),0.10));
+    V['--g-b1']=rgb(hsl2rgb(H(f.topBins[1],40), Math.min(1,f.sat*1.3+0.3),0.14));
+    V['--g-b2']=rgb(hsl2rgb(H(f.topBins[2],-40),Math.min(1,f.sat*1.1+0.3),0.16));
+    V['--g-a1']=withA(rgb(c1),0.55);
+    V['--g-a2']=withA(rgb(c2),0.50);
+    V['--g-sp']=withA(rgb(c3),0.95);
+  }
+  function paintNeon(V,c1,c2){
+    V['--g-b0n']='rgb(7,1,20)';
+    V['--g-b1n']=withA(rgb(c1),0.15);
+    V['--g-b2n']=withA(rgb(c2),0.22);
+    V['--g-grid1']=withA(rgb(c1),0.28);
+    V['--g-grid2']=withA(rgb(c2),0.24);
+    V['--g-glow1']=withA(rgb(c1),0.85);
+    V['--g-glow2']=withA(rgb(c2),0.85);
+    V['--g-scan1']=withA(rgb(c2),0.15);
+    V['--g-scan2']=withA(rgb(c2),0.48);
+  }
+  function paintInk(V,f){
+    const inkH=f.topBins[0].i*30+15;
+    V['--g-b0i']=rgb(hsl2rgb(inkH,   Math.min(0.30,f.sat*1.1),0.95));
+    V['--g-b1i']=rgb(hsl2rgb(inkH+30,Math.min(0.25,f.sat*0.8),0.90));
+    const inkB=hsl2rgb(inkH,Math.min(0.35,f.sat*2+0.05),0.22);
+    V['--g-ink']=withA(rgb(inkB),0.5);
+    V['--g-ink2']=withA(rgb(inkB),0);
+    V['--g-inkd1']=withA(rgb(inkB),0.75);
+    V['--g-inkd2']=withA(rgb(inkB),0.28);
+  }
+  function designFrom(f){
+    const pct=i=>f.hueW[i]/(f.hueW.reduce((a,b)=>a+b,0)||1);
+    const cool=pct(6)+pct(7)+pct(8)+pct(9);        // 青蓝紫冷调
+    const neonish=pct(9)+pct(10)+pct(11)+pct(0);   // 紫→品红→红
+    let style;
+    if(f.darkRatio>0.42&&f.sat>0.30&&neonish>0.34) style='neon';     // 深底高饱和紫红 → 赛博霓虹
+    else if(f.sat<0.18&&f.light>0.35&&f.darkRatio<0.30) style='ink'; // 低饱和亮底 → 水墨
+    else if(f.darkRatio>0.30&&cool>0.32) style='star';               // 深色冷调 → 星空
+    else style=f.sat>0.32?'neon':'star';
+    const H0=f.topBins[0].i*30+15;
+    const c1=hsl2rgb(H0,   Math.min(1,f.sat*1.5+0.25), f.light>0.5?0.62:0.50);
+    const c2=hsl2rgb(H0+45,Math.min(1,f.sat*1.2+0.20),0.60);
+    const c3=hsl2rgb(H0-45,Math.min(1,f.sat+0.15),    0.66);
+    const V={};
+    paintStar(V,f,c1,c2,c3);
+    paintNeon(V,c1,c2);
+    paintInk(V,f);
+    const name={neon:'赛博霓虹',ink:'水墨流动',
+      star:(f.darkRatio>0.42&&f.sat>0.34)?'星夜流彩':'星空梦幻'}[style];
+    const desc={neon:'霓虹色从照片里苏醒：网格呼吸、扫描线掠过，粒子拖出残影流光',
+      ink:'照片的墨色在宣纸上晕开，云与墨滴缓缓流动',
+      star:'深色夜幕由你的主色调成，极光流转、星尘明灭'}[style];
+    const particles=style==='neon'
+      ? {mode:'neon',n:64,color:rgb(c1),color2:rgb(c2),speed:1.9,size:[1.5,3.2]}
+      : style==='ink'
+      ? {mode:'ink',n:10,color:rgb(hsl2rgb(H0,Math.min(0.35,f.sat*2+0.05),0.24)),speed:0.5,size:[70,150]}
+      : {mode:'star',n:88,color:rgb(c1),color2:rgb(c3),speed:0.35,size:[0.8,2.2]};
+    return {style,name,desc,V,particles,colors:[rgb(c1),rgb(c2),rgb(c3)]};
+  }
+
+  /* ---------- ③ 应用生成结果 ---------- */
+  function clearGenVars(){ GEN_VARS.forEach(v=>preview.style.removeProperty(v)); }
+  function applyDesign(d){
+    GEN_VARS.forEach(v=>{ if(d.V[v])preview.style.setProperty(v,d.V[v]); });
+    preview.setAttribute('data-theme',d.style);
+    startParticles(d.particles);
+  }
+
+  /* ---------- ④ 粒子引擎：底层 canvas 动画，与 CSS 光效叠加 ---------- */
+  let pAnim=null, curP=null;
+  function defaultParticles(mode){
+    if(mode==='neon')return {mode:'neon',n:64,color:'rgb(255,60,214)',color2:'rgb(0,238,255)',speed:1.9,size:[1.5,3.2]};
+    if(mode==='ink') return {mode:'ink', n:10,color:'rgb(45,45,60)',                  speed:0.5,size:[70,150]};
+    return               {mode:'star',n:88,color:'rgb(167,139,250)',color2:'rgb(125,211,252)',speed:0.35,size:[0.8,2.2]};
+  }
+  function stopParticles(){
+    if(pAnim){cancelAnimationFrame(pAnim);pAnim=null;}
+    gctx.clearRect(0,0,gc.width,gc.height);
+  }
+  function sizeCanvas(){
+    const r=preview.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+    gc.width=Math.max(1,Math.round(r.width*dpr));
+    gc.height=Math.max(1,Math.round(r.height*dpr));
+    gctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener('resize',()=>{ if(pAnim&&curP){ sizeCanvas(); startParticles(curP); } });
+  function startParticles(P){
+    stopParticles(); curP=P;
+    sizeCanvas();
+    const W=gc.width/(window.devicePixelRatio||1), H=gc.height/(window.devicePixelRatio||1);
+    const rnd=(a,b)=>a+Math.random()*(b-a);
+    const ps=[];
+    for(let i=0;i<P.n;i++)ps.push({x:Math.random()*W,y:Math.random()*H,
+      vx:rnd(-1,1)*P.speed,vy:rnd(-0.6,0.6)*P.speed,s:rnd(P.size[0],P.size[1]),
+      tw:Math.random()*Math.PI*2,hist:[]});
+    let t=0;
+    const step=()=>{
+      t+=0.016;
+      gctx.clearRect(0,0,W,H);
+      if(P.mode==='star'){
+        // 星尘明灭 + 近距连线
+        for(const p of ps){
+          p.x+=p.vx; p.y+=p.vy;
+          if(p.x<0)p.x+=W; if(p.x>W)p.x-=W;
+          if(p.y<0)p.y+=H; if(p.y>H)p.y-=H;
+          gctx.fillStyle=withA(P.color,0.35+0.55*Math.abs(Math.sin(t*1.8+p.tw)));
+          gctx.beginPath();gctx.arc(p.x,p.y,p.s,0,6.283);gctx.fill();
+        }
+        gctx.lineWidth=0.6;
+        for(let i=0;i<ps.length;i+=2)for(let j=i+1;j<Math.min(i+7,ps.length);j++){
+          const dx=ps[i].x-ps[j].x,dy=ps[i].y-ps[j].y,d2=dx*dx+dy*dy;
+          if(d2<6400){
+            gctx.strokeStyle=withA(P.color2,(1-d2/6400)*0.16);
+            gctx.beginPath();gctx.moveTo(ps[i].x,ps[i].y);gctx.lineTo(ps[j].x,ps[j].y);gctx.stroke();
+          }
+        }
+      }else if(P.mode==='neon'){
+        // 残影流光：短尾迹 + 辉光，双霓虹色交替
+        for(const p of ps){
+          p.x+=p.vx*2.2; p.y+=p.vy*2.2;
+          if(p.x<-20)p.x=W+20; if(p.x>W+20)p.x=-20;
+          if(p.y<-20)p.y=H+20; if(p.y>H+20)p.y=-20;
+          p.hist.push({x:p.x,y:p.y}); if(p.hist.length>7)p.hist.shift();
+          const col=Math.sin(t*2+p.tw)>0?P.color:P.color2;
+          for(let k=0;k<p.hist.length-1;k++){
+            gctx.strokeStyle=withA(col,(k/p.hist.length)*0.5);
+            gctx.lineWidth=p.s*0.9;
+            gctx.beginPath();gctx.moveTo(p.hist[k].x,p.hist[k].y);gctx.lineTo(p.hist[k+1].x,p.hist[k+1].y);gctx.stroke();
+          }
+          gctx.shadowBlur=14; gctx.shadowColor=col; gctx.fillStyle=col;
+          gctx.beginPath();gctx.arc(p.x,p.y,p.s,0,6.283);gctx.fill();
+          gctx.shadowBlur=0;
+        }
+      }else{
+        // 墨晕：缓慢漂移的径向墨团
+        for(const p of ps){
+          p.x+=p.vx*1.4; p.y+=p.vy*1.4;
+          if(p.x<-p.s)p.x=W+p.s; if(p.x>W+p.s)p.x=-p.s;
+          if(p.y<-p.s)p.y=H+p.s; if(p.y>H+p.s)p.y=-p.s;
+          const g=gctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s);
+          g.addColorStop(0,withA(P.color,0.16));
+          g.addColorStop(0.7,withA(P.color,0.08));
+          g.addColorStop(1,withA(P.color,0));
+          gctx.globalAlpha=0.6+0.4*Math.sin(t*0.6+p.tw);
+          gctx.fillStyle=g;
+          gctx.beginPath();gctx.arc(p.x,p.y,p.s,0,6.283);gctx.fill();
+          gctx.globalAlpha=1;
+        }
+      }
+      pAnim=requestAnimationFrame(step);
+    };
+    pAnim=requestAnimationFrame(step);
+  }
+
+  /* ---------- ⑤ 大模型命名 + 设计说明（ai.js 网关，异常自动回退） ---------- */
+  async function nameStyle(d,f){
+    let badgeTxt='✦ 色彩引擎本地生成';
+    try{
+      if(window.XIANG&&XIANG.AI&&XIANG.AI.chat){
+        const r=await XIANG.AI.chat('bgdesign',{context:{
+          colors:d.colors, sat:f.sat.toFixed(2), light:f.light.toFixed(2),
+          darkRatio:f.darkRatio.toFixed(2), hueTop:Math.round(f.avgHue), styleHint:d.name}});
+        if(r&&r.ok&&r.text){
+          const m=r.text.replace(/\s+/g,' ').split(/[｜|]/);
+          if(m[0])d.name=m[0].trim().slice(0,10);
+          if(m[1])d.desc=m[1].trim().slice(0,50);
+          badgeTxt=XIANG.AI.badge(r)||badgeTxt;
+          if(r.fallback)badgeTxt+='（网络异常 · 已回退内置模型）';
+        }
+      }
+    }catch(_){}
+    return badgeTxt;
+  }
+
+  /* ---------- ⑥ 生成主流程：直接使用传入的照片组（照片池已选优先） ---------- */
+  let genBusy=false, lastList=[], curThemeName='星空梦幻';
+  async function generate(list){
+    if(genBusy)return;
+    if(!list||!list.length){
+      XIANG.toast('请先在上方照片池选择照片');
+      poolCard&&poolCard.scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+    genBusy=true;
+    lastList=list;
+    $('.gen-loading-txt').textContent=`正在解读已选 ${list.length} 张照片的色彩基因…`;
+    loadEl.classList.add('show');
+    reportEl.style.display='none';
+    const t0=Date.now();
+    try{
+      const f=await analyzePhotos(list);
+      if(!f)throw new Error('no pixels');
+      const d=designFrom(f);
+      const badgeTxt=await nameStyle(d,f);
+      const wait=Math.max(0,900-(Date.now()-t0)); // 至少停留 900ms，保住仪式感
+      if(wait)await new Promise(r=>setTimeout(r,wait));
+      applyDesign(d);
+      $('.bp-kicker').style.color=d.colors[0];    // 专属主题联动文字色
+      curThemeName=d.name;
+      bpTag.textContent=`✦ AI 生成 · 来自你的 ${list.length} 张图片`;
+      setGalleryTheme(d.colors[0],d.colors[1]);   // 3D 画廊写入同一套主题色
+      buildGalleryFrames(list);                   // 画廊墙面刷新为本次生成的照片组
+      reportEl.innerHTML=`
+        <span class="sw" style="background:${d.colors[0]}"></span>
+        <span class="sw" style="background:${d.colors[1]}"></span>
+        <span class="sw" style="background:${d.colors[2]}"></span>
+        <b>${esc(d.name)}</b>
+        <span>${esc(d.desc)}</span>
+        <span>来源 照片池已选照片 · 饱和 ${f.sat.toFixed(2)} · 明度 ${f.light.toFixed(2)} · 暗部 ${(f.darkRatio*100).toFixed(0)}% · 主色相 ${Math.round(f.avgHue)}° · 样本 ${f.n} 张照片 / ${f.samples} 像素</span>
+        <span class="gr-badge">${esc(badgeTxt)}</span>
+        <button class="btn-mini" id="btn-regen">↻ 重新生成</button>`;
+      reportEl.style.display='flex';
+      $('#btn-regen').onclick=()=>generate(lastList);
+    }catch(_){
+      XIANG.toast('色彩解读失败，已回到默认星空背景');
+      clearGenVars();
+      $('.bp-kicker').style.color='';
+      curThemeName='星空梦幻';
+      preview.setAttribute('data-theme','star');
+      startParticles(defaultParticles('star'));
+    }finally{
+      loadEl.classList.remove('show');
+      genBusy=false;
+    }
+  }
+
+  /* ---------- 系统风格（对照组，同样联动 3D 画廊与导出按钮） ---------- */
+  $$('.theme-btns .btn-mini').forEach(btn=>{
+    btn.onclick=()=>{
+      $$('.theme-btns .btn-mini').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      const t=btn.dataset.theme;
+      clearGenVars();                              // 移除生成变量 → 回到内置配色
+      preview.setAttribute('data-theme',t);
+      bpTag.textContent='系统风格 · '+THEME_NAMES[t];
+      reportEl.style.display='none';
+      startParticles(defaultParticles(t));
+      $('.bp-kicker').style.color='';              // 恢复默认文字色
+      const gcols=G3D_PRESETS[t];
+      setGalleryTheme(gcols[0],gcols[1]);          // 3D 画廊切换同款主题色
+      buildGalleryFrames(selectedPhotos());       // 墙面跟随照片池已选
+      curThemeName=THEME_NAMES[t];
+      XIANG.toast('✦ 系统风格「'+THEME_NAMES[t]+'」——想看 AI 的答案，点「根据图片内容生成」');
+    };
+  });
+
+  /* ---------- 主按钮：已选照片直接生成；未选则提示并回到照片池 ---------- */
+  const genMenu=$('#gen-menu');
+  $('#btn-gen').onclick=e=>{
+    e.stopPropagation();
+    const list=selectedPhotos();
+    if(!list.length){
+      genMenu.classList.remove('show');
+      XIANG.toast('请先在上方照片池选择照片');
+      poolCard&&poolCard.scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+    genMenu.classList.remove('show');
+    generate(list);
+  };
+  // 来源菜单开关移到「来源 ▾」小按钮：主按钮专注用已选照片生成
+  $('#btn-gen-caret').onclick=e=>{
+    e.stopPropagation();
+    genMenu.classList.toggle('show');
+  };
+  document.addEventListener('click',e=>{
+    if(!genMenu.contains(e.target)) genMenu.classList.remove('show');
+  });
+  // ① 查看现有图片集 → 全选照片池并生成
+  genMenu.querySelector('[data-src=library]').onclick=()=>{
+    genMenu.classList.remove('show');
+    photos=XIANG.loadPhotos();                     // 现场重读：跨页导入的照片也能直接用
+    selected.clear();
+    photos.forEach(p=>selected.add(p.id));         // 全选照片池
+    renderPool();
+    buildGalleryFrames(selectedPhotos());
+    if(!photos.length){ XIANG.toast('图片集还是空的——点击照片池的「上传照片」导入几张吧'); return; }
+    XIANG.toast('已全选照片池 '+photos.length+' 张，开始生成…');
+    generate(selectedPhotos());
+  };
+  // ② 上传图片 → 唤起照片池的上传入口（读入后在池中勾选即可）
+  genMenu.querySelector('[data-src=upload]').onclick=()=>{
+    genMenu.classList.remove('show');
+    poolFile.click();
+  };
+
+  /* ---------- 站点导出：自包含 HTML → 网站链接 + JSZip 代码包 ---------- */
+  const DEFAULT_VARS={'--g-b0':'#0a0e2e','--g-b1':'#141040','--g-b2':'#1c1044','--g-a1':'rgba(139,92,246,.55)','--g-a2':'rgba(96,165,250,.5)','--g-sp':'#fff',
+    '--g-b0n':'#070114','--g-b1n':'#0d0230','--g-b2n':'#160339','--g-grid1':'rgba(255,60,214,.28)','--g-grid2':'rgba(0,238,255,.24)','--g-glow1':'rgba(255,60,214,.85)','--g-glow2':'rgba(0,238,255,.85)','--g-scan1':'rgba(0,238,255,.16)','--g-scan2':'rgba(0,238,255,.5)',
+    '--g-b0i':'#f8f4ea','--g-b1i':'#efe7d6','--g-ink':'rgba(45,45,60,.5)','--g-ink2':'rgba(45,45,60,0)','--g-inkd1':'rgba(35,35,50,.75)','--g-inkd2':'rgba(35,35,50,.28)'};
+  function collectVars(){
+    const out={};
+    GEN_VARS.forEach(v=>{
+      const val=preview.style.getPropertyValue(v).trim();
+      out[v]=val||DEFAULT_VARS[v];
+    });
+    return out;
+  }
+  // 导出站点内的粒子引擎（与预览框同源的三形态，独立可运行）
+  function particlesScript(mode,cols){
+    const cfg=JSON.stringify({mode:mode,color:cols[0],color2:cols[1],speed:cols[2],size:cols[3]});
+    return 'var CFG='+cfg+',cv=document.getElementById("bgc"),cx=cv.getContext("2d"),W,H,ps=[],t=0;'+
+'function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;ps=[];var n=CFG.mode==="neon"?64:CFG.mode==="ink"?10:88;'+
+'for(var i=0;i<n;i++)ps.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()*2-1)*CFG.speed,vy:(Math.random()*1.2-0.6)*CFG.speed,'+
+'s:CFG.size[0]+Math.random()*(CFG.size[1]-CFG.size[0]),tw:Math.random()*6.28,h:[]});}rs();addEventListener("resize",rs);'+
+'function wa(c,a){var m=c.match(/\\d+/g)||[0,0,0];return "rgba("+m[0]+","+m[1]+","+m[2]+","+a+")";}'+
+'function loop(){t+=0.016;cx.clearRect(0,0,W,H);var i,p,j,k,dx,dy,d2,col;'+
+'if(CFG.mode==="star"){for(i=0;i<ps.length;i++){p=ps[i];p.x+=p.vx;p.y+=p.vy;'+
+'if(p.x<0)p.x+=W;if(p.x>W)p.x-=W;if(p.y<0)p.y+=H;if(p.y>H)p.y-=H;'+
+'cx.fillStyle=wa(CFG.color,0.35+0.55*Math.abs(Math.sin(t*1.8+p.tw)));cx.beginPath();cx.arc(p.x,p.y,p.s,0,6.283);cx.fill();}'+
+'cx.lineWidth=0.6;for(i=0;i<ps.length;i+=2)for(j=i+1;j<Math.min(i+7,ps.length);j++){dx=ps[i].x-ps[j].x;dy=ps[i].y-ps[j].y;d2=dx*dx+dy*dy;'+
+'if(d2<6400){cx.strokeStyle=wa(CFG.color2,(1-d2/6400)*0.16);cx.beginPath();cx.moveTo(ps[i].x,ps[i].y);cx.lineTo(ps[j].x,ps[j].y);cx.stroke();}}}'+
+'else if(CFG.mode==="neon"){for(i=0;i<ps.length;i++){p=ps[i];p.x+=p.vx*2.2;p.y+=p.vy*2.2;'+
+'if(p.x<-20)p.x=W+20;if(p.x>W+20)p.x=-20;if(p.y<-20)p.y=H+20;if(p.y>H+20)p.y=-20;'+
+'p.h.push({x:p.x,y:p.y});if(p.h.length>7)p.h.shift();col=Math.sin(t*2+p.tw)>0?CFG.color:CFG.color2;'+
+'for(k=0;k<p.h.length-1;k++){cx.strokeStyle=wa(col,(k/p.h.length)*0.5);cx.lineWidth=p.s*0.9;'+
+'cx.beginPath();cx.moveTo(p.h[k].x,p.h[k].y);cx.lineTo(p.h[k+1].x,p.h[k+1].y);cx.stroke();}'+
+'cx.shadowBlur=14;cx.shadowColor=col;cx.fillStyle=col;cx.beginPath();cx.arc(p.x,p.y,p.s,0,6.283);cx.fill();cx.shadowBlur=0;}}'+
+'else{for(i=0;i<ps.length;i++){p=ps[i];p.x+=p.vx*1.4;p.y+=p.vy*1.4;'+
+'if(p.x<-p.s)p.x=W+p.s;if(p.x>W+p.s)p.x=-p.s;if(p.y<-p.s)p.y=H+p.s;if(p.y>H+p.s)p.y=-p.s;'+
+'var g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s);g.addColorStop(0,wa(CFG.color,0.16));g.addColorStop(0.7,wa(CFG.color,0.08));g.addColorStop(1,wa(CFG.color,0));'+
+'cx.globalAlpha=0.6+0.4*Math.sin(t*0.6+p.tw);cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.s,0,6.283);cx.fill();cx.globalAlpha=1;}}'+
+'requestAnimationFrame(loop);}loop();';
+  }
+  // 把当前预览状态打包成一份可独立运行的作品网站 HTML
+  // 内嵌样式；照片 url 均为 data:URL（base64），无需任何外部资源
+  function siteHTML(){
+    const theme=preview.getAttribute('data-theme')||'star';
+    const V=collectVars();
+    const vdecl=GEN_VARS.map(v=>`  ${v}:${V[v]};`).join('\n');
+    const srcList=(lastList.length?lastList:photos);
+    const title=($('.bp-title').textContent||'').trim()||'我的作品集';
+    const kicker=($('.bp-kicker').textContent||'').trim()||'PORTFOLIO';
+    const sub=($('.bp-sub').textContent||'').trim()||'由拾相 AI 依据我的照片生成';
+    const wall=srcList.slice(0,8).map(p=>`<figure><img src="${p.url}" alt="${esc(p.name)}"><figcaption>${esc(p.name)}</figcaption></figure>`).join('');
+    const P=curP||defaultParticles(theme);
+    const bg={star:'linear-gradient(180deg,var(--g-b0) 0%,var(--g-b1) 55%,var(--g-b2) 100%)',
+      neon:'linear-gradient(180deg,var(--g-b0n) 0%,var(--g-b1n) 60%,var(--g-b2n) 100%)',
+      ink:'linear-gradient(165deg,var(--g-b0i) 0%,var(--g-b1i) 100%)'}[theme];
+    const fg={star:'#f1ecff',neon:'#fff',ink:'#2c2a38'}[theme];
+    return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)} · 由拾相生成</title>
+<style>
+:root{
+${vdecl}
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:${bg};color:${fg};font-family:"Noto Serif SC",serif;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+.wrap{width:min(920px,92vw);padding:12vh 0 60px;text-align:center;position:relative;z-index:2}
+.kicker{letter-spacing:.4em;font-size:12px;opacity:.75}
+h1{font-size:clamp(30px,6vw,54px);letter-spacing:.14em;font-weight:400;margin:16px 0 10px;text-shadow:0 0 40px rgba(139,92,246,.35)}
+.sub{font-size:14px;opacity:.8}
+.wall{margin-top:7vh;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:720px){.wall{grid-template-columns:repeat(2,1fr)}}
+.wall figure{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.2)}
+.wall img{width:100%;aspect-ratio:1;object-fit:cover;display:block;transition:transform .5s}
+.wall figure:hover img{transform:scale(1.06)}
+.wall figcaption{font-size:10px;padding:6px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer{padding:26px;font-size:11px;letter-spacing:.3em;opacity:.5;position:relative;z-index:2}
+#bgc{position:fixed;inset:0;z-index:1;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<div class="wrap">
+  <div class="kicker">${esc(kicker)}</div>
+  <h1>${esc(title)}</h1>
+  <p class="sub">${esc(sub)}</p>
+  <div class="wall">${wall}</div>
+</div>
+<footer>GENERATED BY 拾相 · AI PORTFOLIO</footer>
+<script>
+${particlesScript(P.mode,[P.color,P.color2||P.color,P.speed,P.size])}
+<\/script>
+</body>
+</html>`;
+  }
+  /* ---------- 网站链接：blob URL 真实可打开（新标签预览 + 复制） ---------- */
+  let siteLink='';
+  $('#btn-link').onclick=()=>{
+    if(siteLink)URL.revokeObjectURL(siteLink);
+    siteLink=URL.createObjectURL(new Blob([siteHTML()],{type:'text/html;charset=utf-8'}));
+    window.open(siteLink,'_blank');                // 新标签页即时预览
+    XIANG.copyText(siteLink);                      // 同时复制到剪贴板
+    $('#exp-note').innerHTML=`网站链接已生成（临时 blob 地址）· 已复制到剪贴板 · <a href="${siteLink}" target="_blank" rel="noopener">点此在新标签页打开</a>`;
+    XIANG.toast('🔗 网站链接已生成并复制——新标签页已打开预览');
+  };
+  /* ---------- JSZip 动态加载 + 代码包下载（失败回退单个 HTML） ---------- */
+  function loadJSZip(){
+    return new Promise((res,rej)=>{
+      if(window.JSZip)return res(window.JSZip);
+      const s=document.createElement('script');
+      s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.onload=()=>window.JSZip?res(window.JSZip):rej(new Error('JSZip 缺失'));
+      s.onerror=()=>rej(new Error('JSZip 加载失败'));
+      document.head.appendChild(s);
+      setTimeout(()=>{ if(!window.JSZip)rej(new Error('JSZip 加载超时')); },9000);
+    });
+  }
+  // 主题名清洗为可用的文件名片段
+  const safeThemeName=()=>String(curThemeName||'专属主题').replace(/[\\/:*?"<>|]/g,'').trim()||'专属主题';
+  $('#btn-pack').onclick=async()=>{
+    const html=siteHTML();                         // 独立可运行：内嵌样式 + base64 图片 + 标题/简介
+    try{
+      const JSZip=await loadJSZip();
+      const zip=new JSZip();
+      zip.file('index.html',html);
+      const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url; a.download='拾相作品网站-'+safeThemeName()+'.zip'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      XIANG.toast('📦 网站代码包已下载（内含独立可运行的 index.html）');
+    }catch(_){
+      // CDN 加载失败（离线/网络受限）→ 回退为直接下载单个 HTML
+      XIANG.download('拾相作品网站-'+safeThemeName()+'.html',html);
+      XIANG.toast('压缩包组件加载失败（网络受限），已改为下载单个 HTML 文件');
+    }
+  };
+
+  /* ---------- 启动：默认星空粒子打底；照片池默认全选并自动生成一次 ---------- */
+  startParticles(defaultParticles('star'));
+  photos.forEach(p=>selected.add(p.id));           // 默认全选照片池，生成源与画廊保持一致
+  renderPool();
+  buildGalleryFrames(selectedPhotos());
+  if(selected.size) generate(selectedPhotos());
+
+  /* ============================================================
+     区块 2 · 交互式 3D 画廊（8.2）
+     相框挂墙与主题联动核心见上方「3D 画廊 · 主题联动核心」：
+     8.1 生成专属主题或切换系统风格时，会同步写入画廊 CSS 变量
+     并用同一组照片刷新墙面。此处保留拖动环视/惯性/自动巡游（不变）。
+     ============================================================ */
+  const stage=g3dEl;
+
+  // 拖动旋转 + 惯性 + 自动巡游
+  let rotY=0, rotX=0, velY=0;
+  let dragging=false, lastX=0, lastY=0;
+  let auto=false, autoBase=0, autoT=0;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const render=()=>{ world.style.transform=`rotateX(${rotX}deg) rotateY(${rotY}deg)`; };
+  render();
+
+  stage.addEventListener('pointerdown',e=>{
+    dragging=true; velY=0; lastX=e.clientX; lastY=e.clientY;
+    autoBase=rotY; autoT=0;
+    stage.classList.add('dragging');
+    try{stage.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const dx=e.clientX-lastX, dy=e.clientY-lastY;
+    lastX=e.clientX; lastY=e.clientY;
+    rotY+=dx*0.22;                              // 水平拖动 → 环视
+    rotX=clamp(rotX-dy*0.06,-8,10);             // 垂直拖动 → 小幅俯仰（带 clamp）
+    velY=dx*0.22; autoBase=rotY;
+    render();
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>
+    stage.addEventListener(ev,()=>{dragging=false;stage.classList.remove('dragging');}));
+
+  const btnAuto=$('#btn-auto');
+  btnAuto.onclick=()=>{
+    auto=!auto;
+    btnAuto.classList.toggle('on',auto);
+    btnAuto.textContent=auto?'🛸 自动巡游：开':'🛸 自动巡游：关';
+    if(auto){autoBase=rotY;autoT=0;}
+  };
+  (function loop(){
+    if(auto&&!dragging){                        // 往复巡游
+      autoT+=0.012;
+      rotY=autoBase+Math.sin(autoT)*40;
+      rotX=Math.sin(autoT*0.55)*2.5;
+      render();
+    }else if(!dragging&&Math.abs(velY)>0.05){   // 松手后的惯性
+      rotY+=velY; velY*=0.93; render();
+    }
+    requestAnimationFrame(loop);
+  })();
+
+  /* ============================================================
+     区块 3 · 全站小助手（8.3）
+     浮窗本体已抽取为 assets/assistant.js（全站组件），
+     此处仅保留「召唤小助手」按钮与全局组件的联动。
+     ============================================================ */
+  $('#btn-call-guide').onclick=()=>{ if(window.XIANG_ASSISTANT) XIANG_ASSISTANT.open(); };
+})();
+</script>
+</body>
+</html>
