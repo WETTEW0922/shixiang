@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 知识库 · 拾相</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+/* ---------- Tab 切换 ---------- */
+.tab-bar{display:flex;gap:14px;justify-content:center;margin:4px 0 46px;flex-wrap:wrap}
+.kb-tab{display:none}
+.kb-tab.show{display:block;animation:fadein .5s ease}
+
+/* 区块标题 */
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.sec-title{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:17px;color:#f1ecff;font-weight:700;letter-spacing:.06em}
+.sec-title .mini-illu{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 8px rgba(139,92,246,.6))}
+.sec-title .mini-illu ellipse,.sec-title .mini-illu g{transform-box:fill-box;transform-origin:center}
+.sec-hint{font-size:12px;color:var(--ink-faint)}
+
+/* ---------- 照片多选卡 ---------- */
+.sel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.sel-card,.r-card{position:relative;border-radius:16px;overflow:hidden;border:2px solid var(--glass-brd);
+  cursor:pointer;transition:all .3s;background:#14123a;padding:0;text-align:left}
+.sel-card img,.r-card img{width:100%;object-fit:cover;display:block}
+.sel-card img{height:96px}
+.r-card img{height:66px}
+.sel-card .sc-name,.r-card .sc-name{font-size:10.5px;color:var(--ink-dim);padding:6px 9px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.sel-card:hover,.r-card:hover{border-color:var(--glass-brd-hi);transform:translateY(-3px)}
+.sel-card.on{border-color:var(--rose);box-shadow:0 0 0 3px rgba(240,171,252,.16),0 12px 32px -12px rgba(240,171,252,.55);transform:translateY(-3px)}
+.sel-card.on::after{content:"✓";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;
+  background:linear-gradient(135deg,var(--violet),var(--rose));color:#fff;font-size:12px;line-height:22px;text-align:center;
+  box-shadow:0 0 12px rgba(240,171,252,.85);animation:itemin .3s ease}
+@keyframes itemin{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.r-card.on{border-color:var(--mint);box-shadow:0 0 0 3px rgba(155,232,219,.16),0 12px 32px -12px rgba(155,232,219,.5)}
+.r-card.on::after{content:"●";position:absolute;top:6px;right:8px;color:var(--mint);font-size:12px;text-shadow:0 0 8px var(--mint)}
+.sel-count{margin-top:16px;font-size:13px;color:var(--ink-dim)}
+.sel-count b{font-family:var(--latin);font-style:italic;font-size:18px;color:var(--rose);margin:0 3px}
+
+/* 空状态 */
+.kb-empty{padding:56px 30px;text-align:center}
+.kb-empty .ke-icon{font-size:46px;display:inline-block;animation:bob1 5s ease-in-out infinite}
+.kb-empty h3{font-family:var(--serif);font-size:18px;color:#f1ecff;margin:14px 0 8px}
+.kb-empty p{font-size:13px;color:var(--ink-faint);margin-bottom:22px}
+
+/* ---------- 生成进度（模态内） ---------- */
+.pg-row{display:flex;gap:18px;align-items:center;margin:20px 0}
+.pg-row img{width:92px;height:70px;object-fit:cover;border-radius:12px;border:1px solid var(--glass-brd);flex:none}
+.pg-info{flex:1;min-width:0}
+.pg-info .pg-name{font-size:14px;color:#f1ecff;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-progress{height:8px;border-radius:99px;background:rgba(167,139,250,.14);overflow:hidden}
+.kb-progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--violet),var(--periwinkle),var(--sky));
+  box-shadow:0 0 14px rgba(139,92,246,.9)}
+.pg-count{font-family:var(--latin);font-style:italic;font-size:20px;color:var(--rose);text-align:center}
+
+/* ---------- 结果区 ---------- */
+.kb-result{display:none;margin-top:54px}
+.kb-result.show{display:block}
+.note-item{padding:18px 22px;border-radius:16px;background:rgba(20,18,60,.45);
+  border:1px solid var(--glass-brd);margin-bottom:14px;transition:border-color .3s}
+.note-item:hover{border-color:var(--glass-brd-hi)}
+.note-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.note-head img{width:52px;height:40px;object-fit:cover;border-radius:9px;border:1px solid var(--glass-brd);flex:none}
+.note-head b{font-family:var(--serif);font-size:15px;color:#f1ecff;letter-spacing:.04em}
+.note-lines{list-style:none}
+.note-lines li{position:relative;padding-left:18px;font-size:13.5px;color:var(--ink-dim);line-height:2}
+.note-lines li::before{content:"✦";position:absolute;left:0;top:0;color:var(--lilac);font-size:11px}
+.note-tw{white-space:pre-wrap;font-size:13.5px;color:var(--ink-dim);line-height:2;border-left:2px solid var(--lilac);padding-left:14px}
+
+/* 思维导图 */
+.mm-box{padding:10px}
+.mm-svg{width:100%;height:auto;display:block}
+.mm-line{stroke:url(#mm-grad);stroke-width:2;fill:none;stroke-dasharray:5 7;
+  animation:mmdash 1.4s linear infinite;opacity:.9}
+@keyframes mmdash{to{stroke-dashoffset:-24}}
+.mm-node{transform-box:fill-box;transform-origin:center}
+.mm-node.bA{animation:mmbobA 4.6s ease-in-out infinite}
+.mm-node.bB{animation:mmbobB 5.6s ease-in-out infinite}
+@keyframes mmbobA{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes mmbobB{0%,100%{transform:translateY(-4px)}50%{transform:translateY(5px)}}
+.mm-core{transform-box:fill-box;transform-origin:center;animation:mmbobA 6s ease-in-out infinite}
+.mm-core ellipse.core-bg{fill:rgba(139,92,246,.18);stroke:url(#mm-grad);stroke-width:2.2}
+.mm-core ellipse.core-ring{fill:none;stroke:rgba(240,171,252,.55);stroke-width:1;stroke-dasharray:4 6}
+.mm-core text,.mm-node text{text-anchor:middle;font-family:var(--sans);font-weight:400}
+.mm-core text{fill:#f5f2ff;font-size:15px;font-weight:700;letter-spacing:2px}
+.mm-node rect{fill:rgba(20,18,60,.88);stroke:url(#mm-grad);stroke-width:1.5}
+.mm-node text{fill:var(--lavender);font-size:12.5px}
+.mm-lines-g{filter:drop-shadow(0 0 4px rgba(139,92,246,.45))}
+
+/* 结果双列布局 */
+.result-duo{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start;margin-top:24px}
+@media(max-width:900px){.result-duo{grid-template-columns:1fr}}
+
+/* ---------- 自测试题 ---------- */
+.quiz-item{padding:16px 0;border-bottom:1px dashed rgba(167,139,250,.18)}
+.quiz-item:last-of-type{border:none}
+.quiz-q{font-size:14px;color:#f1ecff;margin-bottom:12px;line-height:1.7}
+.quiz-q .q-no{display:inline-flex;align-items:center;justify-content:center;width:30px;height:20px;margin-right:9px;
+  border-radius:99px;font-size:11px;color:#fff;background:linear-gradient(120deg,var(--violet),var(--periwinkle));vertical-align:2px}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:560px){.quiz-opts{grid-template-columns:1fr}}
+.quiz-opt{text-align:left;padding:10px 14px;border-radius:13px;font-size:12.8px;line-height:1.6;color:var(--ink);
+  background:rgba(167,139,250,.07);border:1px solid var(--glass-brd);transition:all .3s}
+.quiz-opt:hover:not(:disabled){border-color:var(--glass-brd-hi);background:rgba(167,139,250,.15)}
+.quiz-opt.ok{border-color:var(--ok);background:rgba(139,233,192,.13);color:var(--ok)}
+.quiz-opt.bad{border-color:var(--warn);background:rgba(255,185,185,.1);color:var(--warn);text-decoration:line-through}
+.quiz-opt:disabled{cursor:default}
+.quiz-score{margin-top:16px;font-family:var(--serif);font-size:16px;color:var(--rose);letter-spacing:.06em;min-height:24px}
+
+/* ---------- 赛博显微镜 ---------- */
+.scope-grid{display:grid;grid-template-columns:300px 1fr;gap:26px}
+@media(max-width:900px){.scope-grid{grid-template-columns:1fr}}
+.scope-side .sel-grid{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.scope-view{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--glass-brd);
+  background:#0a0d24;min-height:320px;display:flex;align-items:center;justify-content:center}
+.scope-view>img{width:100%;height:100%;object-fit:contain;display:block;max-height:420px}
+.scanline{position:absolute;left:0;right:0;top:-10%;height:56px;opacity:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(155,232,219,.18) 42%,rgba(155,232,219,.85) 50%,rgba(155,232,219,.18) 58%,transparent);
+  box-shadow:0 0 34px rgba(155,232,219,.55)}
+.scope-view.scanning .scanline{opacity:1;animation:scanmove 1s linear 2}
+@keyframes scanmove{0%{top:-10%}100%{top:106%}}
+.scope-marks{position:absolute;inset:0;pointer-events:none}
+.anomaly{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border:2px dashed var(--rose);
+  border-radius:50%;transform:rotate(0);animation:aspin 7s linear infinite;
+  box-shadow:0 0 16px rgba(240,171,252,.45),inset 0 0 12px rgba(240,171,252,.25)}
+
+/* ---------- 移动端（手机竖屏形态） ---------- */
+@media(max-width:600px){
+  .kb-tab .glass{padding:20px 16px !important}   /* 覆盖行内 padding，保证小屏留白 */
+  .tab-bar{gap:8px;margin-bottom:30px}
+  .tab-bar .btn-mini{padding:8px 14px;font-size:12.5px}
+  .sel-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+  .sel-card img{height:74px}
+  .r-card img{height:52px}
+  .sec-title{font-size:15px}
+  .scope-view{min-height:230px}
+  .scope-view>img{max-height:300px}
+  .pg-row{gap:12px}
+  .pg-row img{width:70px;height:54px}
+}
+.anomaly::after{content:"";position:absolute;top:-5px;right:-5px;width:11px;height:11px;border-radius:50%;
+  background:var(--rose);box-shadow:0 0 10px var(--rose)}
+@keyframes aspin{to{transform:rotate(360deg)}}
+.scope-status{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
+  gap:8px;background:rgba(7,9,30,.38);backdrop-filter:blur(2px)}
+.scope-status.show{display:flex}
+.scope-status b{font-size:14px;color:#f1ecff;letter-spacing:.14em}
+.scope-pct{font-family:var(--latin);font-style:italic;font-size:30px;color:var(--mint);text-shadow:0 0 18px rgba(155,232,219,.7)}
+
+/* 判读报告 */
+.report{display:none;margin-top:22px;padding:26px 28px}
+.report.show{display:block;animation:itemin .5s ease}
+.rp-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.rp-thumb{width:88px;height:66px;object-fit:cover;border-radius:12px;border:1px solid var(--glass-brd);flex:none}
+.rp-title{font-family:var(--serif);font-size:17px;color:#f1ecff;font-weight:700;letter-spacing:.05em}
+.rp-sub{font-size:12px;color:var(--ink-faint);margin-top:3px}
+.rp-conf{flex:1;min-width:200px}
+.rp-conf .conf-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.rp-conf .conf-top span{font-size:12px;color:var(--ink-dim);letter-spacing:.12em}
+.rp-conf .conf-val{font-family:var(--latin);font-style:italic;font-size:22px;color:var(--mint)}
+.conf-bar{height:8px;border-radius:99px;background:rgba(167,139,250,.14);overflow:hidden}
+.conf-bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--violet),var(--periwinkle),var(--mint));
+  box-shadow:0 0 12px rgba(155,232,219,.6);transition:width 1.1s cubic-bezier(.2,.8,.25,1)}
+.rp-diag{margin-top:18px;padding:15px 20px;border-radius:15px;font-size:14px;line-height:1.9;
+  background:rgba(240,171,252,.07);border:1px dashed rgba(240,171,252,.4)}
+.rp-diag b{color:var(--rose)}
+.rp-steps-title{margin:18px 0 2px;font-size:12.5px;letter-spacing:.2em;color:var(--ink-dim)}
+.rp-actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+</style>
+</head>
+<body data-page="knowledge">
+<header id="site-nav"></header>
+
+<main>
+  <!-- 页头 -->
+  <div class="page-head">
+    <div class="wrap">
+      <div class="page-art reveal">
+        <svg viewBox="0 0 220 150" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="kn-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9b8ff"/><stop offset=".55" stop-color="#818cf8"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+          </defs>
+          <path d="M110 78 c-16 -10 -34 -10 -50 0 v50 c16 -10 34 -10 50 0 c16 -10 34 -10 50 0 v-50 c-16 -10 -34 -10 -50 0 Z" fill="rgba(129,140,248,.16)" stroke="url(#kn-g)" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M110 78 v50" stroke="url(#kn-g)" stroke-width="2.4"/>
+          <path d="M70 86 c6 4 14 6 22 6 M70 94 c6 4 14 6 22 6" stroke="rgba(201,184,255,.6)" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M130 86 c-6 4 -14 6 -22 6 M130 94 c-6 4 -14 6 -22 6" stroke="rgba(96,165,250,.6)" stroke-width="1.6" stroke-linecap="round"/>
+          <g stroke="rgba(129,140,248,.5)" stroke-width="1.4">
+            <line x1="32" y1="34" x2="58" y2="22"/><line x1="58" y1="22" x2="84" y2="36"/>
+            <line x1="84" y1="36" x2="66" y2="54"/><line x1="58" y1="22" x2="52" y2="48"/>
+            <line x1="150" y1="20" x2="172" y2="38"/><line x1="172" y1="38" x2="156" y2="58"/>
+            <line x1="188" y1="52" x2="172" y2="38"/>
+          </g>
+          <g fill="#9aa6ff">
+            <circle cx="32" cy="34" r="4" class="a-spark"/><circle cx="58" cy="22" r="4" class="a-spark2"/>
+            <circle cx="84" cy="36" r="3.4"/><circle cx="66" cy="54" r="3"/><circle cx="52" cy="48" r="2.6"/>
+            <circle cx="150" cy="20" r="3.4" class="a-spark2"/><circle cx="172" cy="38" r="4" class="a-spark"/>
+            <circle cx="156" cy="58" r="3"/><circle cx="188" cy="52" r="2.6"/>
+          </g>
+          <circle cx="110" cy="16" r="2.4" fill="#ffd9a0" class="a-spark"/>
+        </svg>
+      </div>
+      <span class="kicker reveal">Core I · 生产力</span>
+      <h2 class="title reveal d1">让照片里的知识，长成第二大脑</h2>
+      <p class="sub reveal d2" style="margin:0 auto">学习课件一键生成结构化笔记、复习思维导图与自测试题；科研图片交给赛博显微镜 AI 判读，异常区域一眼定位。照片不止被收藏，更被「读懂」。</p>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-bottom:80px">
+    <!-- Tab 切换 -->
+    <div class="tab-bar reveal">
+      <button class="btn-mini on" id="tabbtn-kb">🧠 相册 AI 知识库</button>
+      <button class="btn-mini" id="tabbtn-scope">🔬 赛博显微镜</button>
+    </div>
+
+    <!-- ================= Tab 1 · 相册 AI 知识库 ================= -->
+    <section class="kb-tab show" id="tab-kb">
+      <!-- 空状态（无学习照片时的兜底） -->
+      <div class="kb-empty glass" id="kb-empty" style="display:none">
+        <span class="ke-icon">📚</span>
+        <h3>学习相册还是空的</h3>
+        <p>去智能整理台导入课件、错题照片，AI 会自动把它们归入「学习与生产力」相册</p>
+        <a class="btn-main" href="organize.html">去导入照片 →</a>
+      </div>
+
+      <div id="kb-main">
+        <!-- 照片选择区 -->
+        <div class="glass" style="padding:26px 28px">
+          <div class="sec-head">
+            <div class="sec-title">
+              <svg class="mini-illu floaty" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="34" r="11" fill="rgba(139,92,246,.25)" stroke="#c9b8ff" stroke-width="1.6"/>
+                <path d="M32 6 l2.6 8.4 L43 17 l-8.4 2.6 L32 28 l-2.6-8.4 L21 17 l8.4-2.6 Z" fill="#ffd9a0" class="spark"/>
+                <ellipse cx="32" cy="34" rx="25" ry="9" fill="none" stroke="rgba(201,184,255,.5)" stroke-width="1.4" class="spin-slow"/>
+              </svg>
+              第一步 · 选择要入库的学习照片
+            </div>
+            <button class="btn-mini" id="btn-more">上传照片</button>
+            <input type="file" id="kb-file" accept="image/*" multiple hidden>
+          </div>
+          <div class="sel-grid" id="sel-grid"></div>
+          <div class="sel-count">已选<b id="sel-n">0</b>/ <span id="sel-total">0</span> 张 · 点击缩略图可多选或取消</div>
+        </div>
+
+        <!-- 生成按钮 -->
+        <div class="toolbar" style="justify-content:center;margin:30px 0">
+          <button class="btn-main" id="btn-generate">生成知识库 ✦</button>
+        </div>
+
+        <!-- 生成结果 -->
+        <div class="kb-result" id="kb-result">
+          <!-- a. 结构化笔记 -->
+          <div class="glass reveal" style="padding:26px 28px">
+            <div class="sec-head">
+              <div class="sec-title">📝 结构化笔记<span class="tagchip" id="notes-badge" style="display:none"></span></div>
+              <button class="btn-mini" id="btn-copy-notes">复制全部笔记</button>
+            </div>
+            <div id="notes-box"></div>
+          </div>
+
+          <div class="result-duo">
+            <!-- b. 复习思维导图 -->
+            <div class="glass reveal" style="padding:26px 28px">
+              <div class="sec-head">
+                <div class="sec-title">🕸️ 复习思维导图</div>
+                <span class="sec-hint">连线为记忆通路 · 点击生成后自动流动</span>
+              </div>
+              <div class="mm-box" id="mm-box"></div>
+            </div>
+
+            <!-- c. 自测试题 -->
+            <div class="glass reveal" style="padding:26px 28px">
+              <div class="sec-head">
+                <div class="sec-title">🎯 自测试题</div>
+                <span class="sec-hint">点击选项即时判分</span>
+              </div>
+              <div id="quiz-box"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Tab 2 · 赛博显微镜 ================= -->
+    <section class="kb-tab" id="tab-scope">
+      <div class="scope-grid">
+        <!-- 左：科研照片选择 -->
+        <div class="glass scope-side" style="padding:24px">
+          <div class="sec-title" style="margin-bottom:4px">
+            <svg class="mini-illu floaty2" viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="27" y="6" width="10" height="20" rx="5" fill="rgba(139,92,246,.35)" stroke="#c9b8ff" stroke-width="1.6"/>
+              <rect x="22" y="28" width="20" height="9" rx="4.5" fill="rgba(96,165,250,.3)" stroke="#c9b8ff" stroke-width="1.6"/>
+              <circle cx="32" cy="46" r="6" fill="none" stroke="#f0abfc" stroke-width="1.8" class="glowpulse"/>
+              <path d="M14 56 h36" stroke="rgba(201,184,255,.7)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            🔬 科研照片池
+          </div>
+          <p class="sec-hint">单选一张，交给赛博显微镜判读</p>
+          <div class="sel-grid" id="r-grid"></div>
+          <div class="toolbar" style="margin:18px 0 0">
+            <button class="btn-mini" id="btn-more-r" style="width:100%">上传照片</button>
+            <input type="file" id="sc-file" accept="image/*" multiple hidden>
+          </div>
+        </div>
+
+        <!-- 右：显微镜观察窗 + 报告 -->
+        <div>
+          <div class="scope-view" id="scope-view">
+            <img id="scope-img" src="" alt="显微镜样本">
+            <div class="scanline"></div>
+            <div class="scope-marks" id="scope-marks"></div>
+            <div class="scope-status" id="scope-status">
+              <b>🔬 AI 判读中…</b>
+              <span class="scope-pct" id="scope-pct">0%</span>
+            </div>
+          </div>
+          <div class="toolbar" style="margin:20px 0 0">
+            <button class="btn-main" id="btn-judge">开始判读 ✦</button>
+          </div>
+
+          <!-- 判读报告 -->
+          <div class="report glass" id="scope-report">
+            <div class="rp-head">
+              <img class="rp-thumb" id="rp-img" src="" alt="">
+              <div style="min-width:0">
+                <div class="rp-title">判读完成 · 置信度 <span id="rp-conf" style="color:var(--mint)">—</span></div>
+                <div class="rp-sub" id="rp-name"></div>
+              </div>
+              <span class="tagchip" id="rp-badge" style="display:none"></span>
+              <div class="rp-conf">
+                <div class="conf-top"><span>MODEL CONFIDENCE</span><span class="conf-val" id="rp-conf-num">0%</span></div>
+                <div class="conf-bar"><i id="rp-conf-bar"></i></div>
+              </div>
+            </div>
+            <div class="rp-diag" id="rp-diag"></div>
+            <div class="rp-steps-title">排查步骤 · CHECKLIST</div>
+            <ul class="f-list" id="rp-steps"></ul>
+            <div class="rp-actions">
+              <button class="btn-mini" id="btn-copy-report">复制报告</button>
+              <button class="btn-ghost" id="btn-rejudge">重新判读 ↻</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 页间导航 -->
+  <div class="page-nav">
+    <a href="organize.html"><div class="pn-label">← Back</div><div class="pn-title">返回智能整理台</div></a>
+    <a class="next" href="social.html"><div class="pn-label">Next →</div><div class="pn-title">社交工坊 · 表情包梦工厂</div></a>
+  </div>
+</main>
+
+<footer>
+  <p>拾相 · AI 智能相册管家 — AI 知识库</p>
+  <p class="latin">Extract · Map · Quiz · Diagnose</p>
+</footer>
+
+<script src="assets/app.js"></script>
+<script src="assets/ai.js"></script>
+<script src="assets/assistant.js"></script>
+<script>
+(function(){
+  XIANG.init('knowledge');
+  const CATS = XIANG.CATS;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cleanName = n => String(n||'').replace(/\.[a-z0-9]+$/i,'');
+  const shortName = n => { const s = cleanName(n); return s.length>10 ? s.slice(0,10)+'…' : s; };
+
+  /* ============ Tab 切换 ============ */
+  function switchTab(key){
+    $('tabbtn-kb').classList.toggle('on', key==='kb');
+    $('tabbtn-scope').classList.toggle('on', key==='scope');
+    $('tab-kb').classList.toggle('show', key==='kb');
+    $('tab-scope').classList.toggle('show', key==='scope');
+  }
+  $('tabbtn-kb').onclick = () => switchTab('kb');
+  $('tabbtn-scope').onclick = () => switchTab('scope');
+
+  /* ============ 中央大模型网关调用（本页两个功能共用） ============ */
+  let aiFallbackToasted = false;             // 每轮生成 / 判读只提示一次模型回退
+  function toastFallbackOnce(){
+    if(aiFallbackToasted) return;
+    aiFallbackToasted = true;
+    XIANG.toast('个人模型调用失败，已回退内置体验模型');
+  }
+  /* 调用网关统一入口；模块未授权 / 异常 / 空文本时返回 null，由调用方回退本地模板 */
+  async function askAI(mod, payload){
+    try{
+      if(!(window.XIANG && XIANG.AI && XIANG.AI.chat)) return null;
+      const r = await XIANG.AI.chat(mod, payload);
+      if(r && r.ok && r.text){
+        if(r.source === 'builtin' && r.fallback) toastFallbackOnce();
+        return r;
+      }
+    }catch(e){ /* 网关异常 → 回退本地模板 */ }
+    return null;
+  }
+
+  /* ============================================================
+     Tab 1 · 相册 AI 知识库
+     ============================================================ */
+  let pool = [];               // study 照片池
+  const selected = new Set();  // 已选照片 id
+  let notesText = '';          // 复制用的全文笔记
+
+  function loadPool(){
+    pool = XIANG.loadPhotos().filter(p => p.cat==='study').map(p => ({...p}));
+    pool.forEach(p => selected.add(p.id));   // 默认全选，演示更顺畅
+    renderSel();
+  }
+
+  function renderSel(){
+    const grid = $('sel-grid');
+    if(!pool.length){   // 空状态兜底
+      $('kb-main').style.display = 'none';
+      $('kb-empty').style.display = 'block';
+      return;
+    }
+    grid.innerHTML = pool.map(p => `
+      <button class="sel-card ${selected.has(p.id)?'on':''}" data-id="${p.id}" title="${esc(p.name)}">
+        <img src="${p.url}" alt="">
+        <span class="sc-name">${esc(shortName(p.name))}</span>
+      </button>`).join('');
+    $('sel-n').textContent = selected.size;
+    $('sel-total').textContent = pool.length;
+  }
+
+  $('sel-grid').addEventListener('click', e => {
+    const card = e.target.closest('.sel-card'); if(!card) return;
+    const id = card.dataset.id;
+    if(selected.has(id)){ selected.delete(id); card.classList.remove('on'); }
+    else { selected.add(id); card.classList.add('on'); }
+    $('sel-n').textContent = selected.size;
+  });
+
+  /* 上传更多：AI 归类后 study 入池，其余提示去向 */
+  XIANG.bindUpload($('btn-more'), $('kb-file'));
+  $('btn-more').onclick = () => $('kb-file').click();
+  $('kb-file').onchange = e => {
+    XIANG.readFiles(e.target.files, async arr => {
+      const list = await XIANG.preScreen(arr);
+      let added = 0, skipped = 0;
+      list.forEach(p => {
+        if(p.local.flag === 'blurry'){ skipped++; return; }
+        const cat = XIANG.classify(p);
+        if(cat === 'study'){
+          pool.push({...p, cat:'study', tags:['新导入']});
+          selected.add(p.id); added++;
+        }else{
+          XIANG.toast(`「${shortName(p.name)}」已归入「${CATS[cat].name}」相册`);
+        }
+      });
+      if(skipped) XIANG.toast(`端侧预筛 · 已过滤 ${skipped} 张模糊照片`);
+      if(added){ renderSel(); XIANG.toast(`✦ ${added} 张照片已加入学习相册并选中`); }
+      e.target.value = '';
+    });
+  };
+
+  /* ---------- 笔记模板生成 ---------- */
+  function genLines(p){
+    const tags = (p.tags && p.tags.length) ? p.tags : ['核心概念'];
+    const t0 = tags[0], t1 = tags[1] || '要点拆解', t2 = tags[2] || t1;
+    const n = 2 + Math.floor(Math.random()*3);
+    return [
+      `本页主题「${t0}」已入库，AI 提取到 ${n} 个关键概念：${t1}、${t2}。`,
+      `要点拆解：围绕「${t0}」的例题与推导建议单独成卡，复习时配合原图对照回看。`,
+      `记忆锚点：「${t1}」与「${t2}」成对记忆，先自己回忆一遍，再翻回原图核对。`
+    ];
+  }
+
+  /* 大模型笔记文本 → 行数组（去掉行首「·」/ 数字编号等项目符号） */
+  function splitNoteLines(text){
+    return String(text||'').split(/\r?\n/)
+      .map(s => s.trim()).filter(Boolean)
+      .map(s => s.replace(/^[·•◦‣\-–—*]\s*/, '').replace(/^\d{1,2}\s*[.、)．]\s*/, '').trim())
+      .filter(Boolean);
+  }
+
+  /* ---------- 生成知识库（处理动画 + 结果渲染） ---------- */
+  $('btn-generate').onclick = () => {
+    const list = pool.filter(p => selected.has(p.id));
+    if(!list.length){ XIANG.toast('请先勾选至少一张学习照片 ✦'); return; }
+    aiFallbackToasted = false;               // 每轮生成只提示一次模型回退
+    /* 并行为每张选中照片调用中央网关（notes 模块）生成结构化笔记 */
+    const tasks = list.map(p =>
+      askAI('notes', {context:{name:p.name, tags:(p.tags||[]).slice()}}).then(r => { p._ai = r; }));
+    const mask = XIANG.modal(`
+      <h3>🪄 AI 正在生成知识库…</h3>
+      <p>逐张提取大纲、归纳要点并构建记忆链接</p>
+      <div class="pg-row">
+        <img id="pg-img" src="" alt="">
+        <div class="pg-info">
+          <div class="pg-name" id="pg-name">📑 提取大纲中…</div>
+          <div class="kb-progress"><i id="pg-bar"></i></div>
+        </div>
+      </div>
+      <div class="pg-count" id="pg-count"></div>`, {closable:false});
+    step(list, 0, mask, tasks);
+  };
+
+  /* 每张照片约 300ms 的提取动画；动画走完后等网关全部返回再渲染结果 */
+  function step(list, i, mask, tasks){
+    if(i >= list.length){
+      Promise.all(tasks).then(() =>
+        setTimeout(() => { mask.remove(); renderResults(list); }, 300));
+      return;
+    }
+    const p = list[i];
+    mask.querySelector('#pg-img').src = p.url;
+    mask.querySelector('#pg-name').textContent = `📑 提取大纲中… ${shortName(p.name)}`;
+    mask.querySelector('#pg-count').textContent = `${i+1} / ${list.length}`;
+    const bar = mask.querySelector('#pg-bar');
+    bar.style.transition = 'none'; bar.style.width = '0%';
+    void bar.offsetWidth;                       // 强制重排后再触发过渡
+    bar.style.transition = 'width .26s ease'; bar.style.width = '100%';
+    setTimeout(() => step(list, i+1, mask, tasks), 300);
+  }
+
+  function renderResults(list){
+    /* --- a. 结构化笔记（大模型文本优先，失败回退本地模板） --- */
+    const box = $('notes-box');
+    const notes = list.map(p => {
+      let lines = null, badge = '';
+      if(p._ai){                                // 网关成功返回 → 解析行文本
+        lines = splitNoteLines(p._ai.text);
+        if(lines.length) badge = XIANG.AI.badge(p._ai);
+      }
+      if(!lines || !lines.length){ lines = genLines(p); }   // 本地模板回退
+      return {p, lines, badge};
+    });
+    /* 结果区块标题旁的来源徽章 */
+    const badgeEl = $('notes-badge');
+    const withBadge = notes.find(n => n.badge);
+    if(withBadge){ badgeEl.textContent = withBadge.badge; badgeEl.style.display = ''; }
+    else badgeEl.style.display = 'none';
+
+    notesText = '【拾相 · AI 学习笔记】\n' + notes.map((nt,i) =>
+      `\n▼ ${cleanName(nt.p.name)}\n` + nt.lines.map((l,j)=>`${j+1}. ${l}`).join('\n')).join('\n');
+
+    box.innerHTML = notes.map((nt,i) => `
+      <div class="note-item">
+        <div class="note-head">
+          <img src="${nt.p.url}" alt="">
+          <b>《${esc(cleanName(nt.p.name))}》</b>
+        </div>
+        ${i===0
+          ? `<div class="note-tw" id="note-tw"></div>`
+          : `<ul class="note-lines">${nt.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`}
+      </div>`).join('');
+    /* 第一条打字机效果，其余直接显示 */
+    const twEl = $('note-tw');
+    if(twEl) XIANG.typewriter(twEl, notes[0].lines.join('\n'), 18);
+
+    /* --- b. 复习思维导图 --- */
+    buildMap(list);
+
+    /* --- c. 自测试题 --- */
+    buildQuiz(list);
+
+    /* 展示并滚动到位 */
+    const res = $('kb-result');
+    res.classList.add('show');
+    requestAnimationFrame(() => res.querySelectorAll('.reveal').forEach(el => el.classList.add('in')));
+    setTimeout(() => res.scrollIntoView({behavior:'smooth', block:'start'}), 120);
+    XIANG.toast('✦ 知识库已生成，笔记 / 导图 / 试题三件套就绪');
+  }
+
+  $('btn-copy-notes').onclick = () => {
+    if(!notesText){ XIANG.toast('还没有生成笔记哦'); return; }
+    XIANG.copyText(notesText);
+  };
+
+  /* ---------- 思维导图（手写 SVG） ---------- */
+  function buildMap(list){
+    /* 收集分支标签：照片名 + tags 去重，补齐到 6~10 个 */
+    const labels = [];
+    const push = t => { if(t && !labels.includes(t) && labels.length < 10) labels.push(t); };
+    list.forEach(p => { push(shortName(p.name)); (p.tags||[]).forEach(push); });
+    const pad = ['间隔复习','错题回看','公式卡片','睡前记忆','真题演练','联想记忆'];
+    let k = 0; while(labels.length < 6 && k < pad.length){ push(pad[k]); k++; }
+    const nodes = labels.slice(0, 10);
+
+    const W=760, H=430, cx=W/2, cy=H/2, n=nodes.length;
+    const estW = s => [...s].reduce((w,ch)=> w + (ch.charCodeAt(0)>255 ? 13 : 7), 0) + 30;
+    let lines='', groups='';
+    nodes.forEach((lb,i) => {
+      const ang = -Math.PI/2 + i*(Math.PI*2/n);
+      const x = +(cx + Math.cos(ang)*268).toFixed(1);
+      const y = +(cy + Math.sin(ang)*158).toFixed(1);
+      lines += `<line class="mm-line" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" style="animation-delay:${(i*.16).toFixed(2)}s"/>`;
+      const w = Math.min(196, estW(lb)), h = 34;
+      groups += `<g class="mm-node ${i%2?'bB':'bA'}" style="animation-delay:${(i*.3).toFixed(2)}s">
+        <rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="17"/>
+        <text x="${x}" y="${y+4.5}">${esc(lb)}</text>
+      </g>`;
+    });
+    $('mm-box').innerHTML = `
+      <svg class="mm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="复习思维导图">
+        <defs>
+          <linearGradient id="mm-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#c9b8ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#60a5fa"/>
+          </linearGradient>
+        </defs>
+        <g class="mm-lines-g">${lines}</g>
+        <g class="mm-core">
+          <ellipse class="core-ring" cx="${cx}" cy="${cy}" rx="104" ry="46"/>
+          <ellipse class="core-bg" cx="${cx}" cy="${cy}" rx="92" ry="38"/>
+          <text x="${cx}" y="${cy+6}">本册知识图谱</text>
+        </g>
+        ${groups}
+      </svg>`;
+  }
+
+  /* ---------- 自测试题 ---------- */
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function mkQ(q, correct, wrongs){
+    const opts = shuffle([{t:correct, ok:true}, ...wrongs.slice(0,3).map(t=>({t, ok:false}))]);
+    return {q, opts};
+  }
+  function buildQuiz(list){
+    const uniq = a => [...new Set(a)];
+    const topics = list.map(p => (p.tags && p.tags[0]) || '核心概念');
+    const genericWrong = ['有机化学官能团推断','食堂定价策略','细胞减数分裂分期'];
+    const qs = [];
+    /* Q1：由第一张照片的主题出题 */
+    const wrongs = uniq(topics.slice(1).concat(genericWrong)).filter(t => t !== topics[0]);
+    qs.push(mkQ(`「${shortName(list[0].name)}」这则笔记的核心主题是？`, topics[0], wrongs));
+    /* Q2 / Q3：复习方法模板题 */
+    qs.push(mkQ('根据 AI 笔记要点，推荐的复习方式是？', '先回忆再对照 · 间隔重复',
+      ['考前一夜突击背完','只收藏从不回看','连续刷题十小时不休息']));
+    qs.push(mkQ('拾相建议的知识复盘节奏是？', '当天回顾 → 隔天重测 → 周末总结',
+      ['全部堆到考前一晚处理','看一遍就算掌握了','只在焦虑的时候翻一翻']));
+
+    let answered = 0, score = 0;
+    const box = $('quiz-box');
+    box.innerHTML = qs.map((q,i) => `
+      <div class="quiz-item">
+        <div class="quiz-q"><span class="q-no">Q${i+1}</span>${esc(q.q)}</div>
+        <div class="quiz-opts" data-qi="${i}">
+          ${q.opts.map((o,j)=>`<button class="quiz-opt" data-oi="${j}">${String.fromCharCode(65+j)}. ${esc(o.t)}</button>`).join('')}
+        </div>
+      </div>`).join('') + `<div class="quiz-score" id="quiz-score"></div>`;
+
+    box.onclick = e => {
+      const btn = e.target.closest('.quiz-opt'); if(!btn) return;
+      const optsBox = btn.parentElement;
+      if(optsBox.dataset.done) return;      // 每题只能作答一次
+      optsBox.dataset.done = '1';
+      const q = qs[+optsBox.dataset.qi];
+      const pick = q.opts[+btn.dataset.oi];
+      [...optsBox.children].forEach((b,j) => {
+        b.disabled = true;
+        if(q.opts[j].ok) b.classList.add('ok');
+      });
+      if(!pick.ok) btn.classList.add('bad'); else score++;
+      answered++;
+      if(answered === qs.length){
+        const tail = score===3 ? '太棒了，知识点已全部点亮！' : score>=2 ? '不错，再扫一眼笔记巩固下～' : '建议回到上方笔记再复习一遍哦';
+        $('quiz-score').textContent = `✦ 答题完成 · 得分 ${score} / ${qs.length} · ${tail}`;
+      }
+    };
+  }
+
+  /* ============================================================
+     Tab 2 · 赛博显微镜
+     ============================================================ */
+  let rpool = [], cur = null, reportData = null;
+
+  /* 4 套判读模板 */
+  const DIAG = [
+    {cond:'条带颜色发黄', concl:'大概率试剂过期', steps:[
+      '检查试剂开封日期与 4℃ 保存记录，超期样品直接弃用',
+      '更换新鲜试剂后重跑一组标准对照，验证条带颜色恢复',
+      '比对 Marker 条带位置，确认分子量参照未漂移']},
+    {cond:'条带弥散拖尾', concl:'电泳电压过高', steps:[
+      '将电压降至 5 V/cm 并重新电泳，观察条带是否收紧',
+      '核对缓冲液配比与液面高度，避免电流异常发热',
+      '缩短上样时间，防止加样孔过载引起拖尾']},
+    {cond:'细胞密度偏低', concl:'培养时间不足', steps:[
+      '延长培养 12–24 h 后再次成像，观察密度变化曲线',
+      '核对接种密度与培养基新鲜度，排查漏加血清',
+      '确认培养箱 CO₂ 浓度与温度设定符合方案']},
+    {cond:'读数漂移超限', concl:'仪器需校准', steps:[
+      '使用标准校正片执行零点与增益校准',
+      '检查光源稳定性并清洁镜头表面污染物',
+      '记录漂移曲线导出日志，预约设备维护窗口']}
+  ];
+
+  /* ---------- 大模型判读文本解析（稳健版） ----------
+     期望格式：首行「诊断结论：…」+「排查步骤：」+ 1. 2. 3. 步骤行；
+     解析失败返回 null，由 showReport 回退本地模板。 */
+  const STEP_HEAD = /^(排查步骤|处理步骤|步骤|排查建议|排查|建议)\s*[:：]?\s*$/;
+  /* 去掉行首的编号或项目符号 */
+  function stripStepNo(s){
+    return s.replace(/^\s*(?:\d{1,2}\s*[.、)．]|[(（]\d{1,2}[)）]|[①②③④⑤⑥⑦⑧⑨⑩]|[-–—·•*])\s*/, '').trim();
+  }
+  function parseMicroReport(text){
+    const raw = String(text||'').trim();
+    if(!raw) return null;
+    const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if(!lines.length) return null;
+
+    const ci = lines.findIndex(l => /^(诊断结论|结论)\s*[:：]/.test(l));
+    if(ci >= 0){
+      /* 标准格式：结论行 +（可选）「排查步骤：」标题行 + 编号步骤行 */
+      const concl = lines[ci].replace(/^(诊断结论|结论)\s*[:：]\s*/, '').trim();
+      const si = lines.findIndex((l,i) => i > ci && STEP_HEAD.test(l));
+      const steps = (si >= 0 ? lines.slice(si+1) : lines.slice(ci+1))
+        .filter(l => !STEP_HEAD.test(l)).map(stripStepNo).filter(Boolean);
+      if(concl && steps.length) return {concl, steps: steps.slice(0,6)};
+      /* 兜底一：结论与步骤挤在同一行 → 按「排查步骤」标记 + 编号正则切分 */
+      const seg = lines.slice(ci).join(' ')
+        .replace(/^(诊断结论|结论)\s*[:：]\s*/, '')
+        .split(/(?:排查步骤|处理步骤|步骤|建议)\s*[:：]?/);
+      if(seg.length >= 2){
+        const c2 = seg[0].trim();
+        const s2 = seg.slice(1).join(' ').split(/\s*\d{1,2}\s*[.、)．]\s*/).map(stripStepNo).filter(Boolean);
+        if(c2 && s2.length) return {concl: c2, steps: s2.slice(0,6)};
+      }
+      return null;
+    }
+    /* 无「诊断结论」前缀：整段按行拆，第一行当结论，其余当步骤 */
+    const concl = stripStepNo(lines[0]).replace(/^(诊断结论|结论)\s*[:：]\s*/, '').trim();
+    const steps = lines.slice(1).filter(l => !STEP_HEAD.test(l)).map(stripStepNo).filter(Boolean);
+    if(concl && steps.length) return {concl, steps: steps.slice(0,6)};
+    /* 兜底二：整段只有一行但内嵌编号 → 按编号正则切分 */
+    const parts = raw.split(/\s*\d{1,2}\s*[.、)．]\s*/).map(stripStepNo).filter(Boolean);
+    if(parts.length >= 3) return {concl: parts[0], steps: parts.slice(1, 6)};
+    return null;
+  }
+
+  function loadResearch(){
+    rpool = XIANG.loadPhotos().filter(p => p.cat==='research').map(p => ({...p}));
+    cur = rpool.length ? rpool[0].id : null;
+    renderResearch();
+  }
+
+  function renderResearch(){
+    const grid = $('r-grid');
+    if(!rpool.length){
+      grid.innerHTML = `<p class="sec-hint" style="grid-column:1/-1;padding:10px 0">科研相册为空，可上传电泳图 / 细胞图试试</p>`;
+      return;
+    }
+    grid.innerHTML = rpool.map(p => `
+      <button class="r-card ${p.id===cur?'on':''}" data-id="${p.id}" title="${esc(p.name)}">
+        <img src="${p.url}" alt="">
+        <span class="sc-name">${esc(shortName(p.name))}</span>
+      </button>`).join('');
+  }
+
+  $('r-grid').addEventListener('click', e => {
+    const card = e.target.closest('.r-card'); if(!card) return;
+    cur = card.dataset.id;
+    renderResearch();
+    renderView();
+    hideReport();
+  });
+
+  /* 上传：AI 归类，research 入池，其余提示去向 */
+  XIANG.bindUpload($('btn-more-r'), $('sc-file'));
+  $('btn-more-r').onclick = () => $('sc-file').click();
+  $('sc-file').onchange = e => {
+    XIANG.readFiles(e.target.files, async arr => {
+      const list = await XIANG.preScreen(arr);
+      let added = 0, skipped = 0;
+      list.forEach(p => {
+        if(p.local.flag === 'blurry'){ skipped++; return; }
+        const cat = XIANG.classify(p);
+        if(cat === 'research'){
+          rpool.push({...p, cat:'research', tags:['新上传样本']});
+          cur = rpool[rpool.length-1].id; added++;
+        }else{
+          XIANG.toast(`「${shortName(p.name)}」已归入「${CATS[cat].name}」相册`);
+        }
+      });
+      if(skipped) XIANG.toast(`端侧预筛 · 已过滤 ${skipped} 张模糊照片`);
+      if(added){ renderResearch(); renderView(); hideReport(); XIANG.toast(`✦ ${added} 张样本已加入科研相册`); }
+      e.target.value = '';
+    });
+  };
+
+  function renderView(){
+    const p = rpool.find(x => x.id === cur);
+    $('scope-img').src = p ? p.url : '';
+    $('scope-marks').innerHTML = '';
+  }
+  function hideReport(){
+    $('scope-report').classList.remove('show');
+    reportData = null;
+  }
+
+  /* ---------- 判读流程 ---------- */
+  $('btn-judge').onclick = startJudge;
+  $('btn-rejudge').onclick = startJudge;
+
+  function startJudge(){
+    const p = rpool.find(x => x.id === cur);
+    if(!p){ XIANG.toast('请先选择一张科研照片 ✦'); return; }
+    hideReport();
+    aiFallbackToasted = false;               // 每轮判读只提示一次模型回退
+    const view = $('scope-view');
+    view.classList.remove('scanning');
+    void view.offsetWidth;                  // 重启 scanline 动画
+    view.classList.add('scanning');
+    const status = $('scope-status');
+    status.classList.add('show');
+    const pt = setInterval(() => { $('scope-pct').textContent = (30 + Math.floor(Math.random()*60)) + '%'; }, 130);
+    $('btn-judge').disabled = true;
+    setTimeout(async () => {                 // 扫描 2 秒后调用中央大模型网关（micro 模块）判读
+      view.classList.remove('scanning');
+      const r = await askAI('micro', {context:{name:p.name, tags:(p.tags||[]).slice()}, images:[p.url]});
+      clearInterval(pt);
+      status.classList.remove('show');
+      $('btn-judge').disabled = false;
+      showReport(p, r);
+    }, 2000);
+  }
+
+  function showReport(p, r){
+    const conf = 78 + Math.floor(Math.random()*18);          // 78~95%
+    /* 大模型判读文本优先解析；解析失败或无结果时回退 4 套本地模板 */
+    let rv = null, fromAI = false;
+    if(r){
+      rv = parseMicroReport(r.text);
+      if(rv) fromAI = true;
+    }
+    if(!rv){
+      const diag = DIAG[Math.floor(Math.random()*DIAG.length)];
+      rv = {concl: diag.concl, cond: diag.cond, steps: diag.steps};
+    }
+    /* 异常标注：两个随机位置（限制在图内中部区域） */
+    const marks = $('scope-marks');
+    marks.innerHTML = [0,1].map(i => {
+      const left = 16 + Math.floor(Math.random()*58);
+      const top = 16 + Math.floor(Math.random()*58);
+      return `<div class="anomaly" style="left:${left}%;top:${top}%;animation-delay:${(i*.8).toFixed(1)}s"></div>`;
+    }).join('');
+
+    reportData = {p, conf, rv, fromAI};
+    $('rp-img').src = p.url;
+    $('rp-name').textContent = `样本：${cleanName(p.name)} · 异常区域 2 处（图中虚线圈）`;
+    $('rp-conf').textContent = conf + '%';
+    $('rp-conf-num').textContent = conf + '%';
+    $('rp-diag').innerHTML = fromAI
+      ? `诊断结论：<b>${esc(rv.concl)}</b>（AI 综合图像特征与历史样本比对）`
+      : `观察：${rv.cond} → 结论：<b>${rv.concl}</b>（AI 综合图像特征与历史样本比对）`;
+    $('rp-steps').innerHTML = rv.steps.map((s,i) =>
+      `<li><span class="li-dot">${i+1}</span><span>${esc(s)}</span></li>`).join('');
+    /* 来源徽章：仅大模型成功返回时展示 */
+    const badgeEl = $('rp-badge');
+    const bText = fromAI ? XIANG.AI.badge(r) : '';
+    if(bText){ badgeEl.textContent = bText; badgeEl.style.display = ''; }
+    else badgeEl.style.display = 'none';
+
+    const rep = $('scope-report');
+    rep.classList.add('show');
+    const bar = $('rp-conf-bar');
+    bar.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = conf + '%'; }));
+    setTimeout(() => rep.scrollIntoView({behavior:'smooth', block:'nearest'}), 150);
+    XIANG.toast('✦ 判读完成，报告已生成');
+  }
+
+  /* 复制报告 */
+  $('btn-copy-report').onclick = () => {
+    if(!reportData){ XIANG.toast('请先完成一次判读'); return; }
+    const {p, conf, rv, fromAI} = reportData;
+    XIANG.copyText(
+      `【拾相 · 赛博显微镜判读报告】\n样本：${cleanName(p.name)}\n置信度：${conf}%\n异常区域：2 处\n` +
+      (fromAI ? `结论：${rv.concl}\n` : `结论：${rv.cond} → ${rv.concl}\n`) +
+      `排查步骤：\n` +
+      rv.steps.map((s,i)=>`${i+1}. ${s}`).join('\n') + '\n（演示数据 · 仅作功能展示）');
+  };
+
+  /* ---------- 启动 ---------- */
+  loadPool();
+  loadResearch();
+  renderView();
+})();
+</script>
+</body>
+</html>
