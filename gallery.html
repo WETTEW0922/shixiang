@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图片集 · 拾相</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+/* ================= 照片池 ================= */
+.pool-card{padding:30px 32px;margin-bottom:46px}
+.pc-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:6px}
+.pc-head b{font-family:var(--serif);font-size:18px;color:#f1ecff;font-weight:700;letter-spacing:.08em}
+.pc-head b .pc-ic{margin-right:8px}
+.pc-count{font-family:var(--latin);font-style:italic;font-size:14px;color:var(--rose);letter-spacing:.1em}
+.pc-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pc-sub{font-size:12.5px;color:var(--ink-faint);margin-bottom:18px}
+.pool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}
+.pool-item{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;border:2px solid transparent;
+  background:#14123a;transition:transform .35s,border-color .35s,box-shadow .35s;animation:itemin .45s ease}
+@keyframes itemin{from{opacity:0;transform:scale(.86) rotate(-2deg)}to{opacity:1;transform:none}}
+.pool-item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:transform .45s}
+.pool-item:hover{transform:translateY(-4px)}
+.pool-item:hover img{transform:scale(1.07)}
+.pool-item .pi-name{font-size:10px;color:var(--ink-faint);padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pool-item .pi-check{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;
+  background:rgba(10,10,30,.55);border:1px solid rgba(201,184,255,.4);transition:all .3s}
+.pool-item.sel{border-color:var(--rose);box-shadow:0 10px 30px -8px rgba(240,171,252,.55)}
+.pool-item.sel .pi-check{background:linear-gradient(135deg,var(--violet),var(--rose));border-color:transparent;
+  box-shadow:0 0 12px rgba(240,171,252,.8)}
+.pc-selbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  margin-top:18px;padding:13px 18px;border-radius:14px;font-size:13px;color:var(--ink-dim);
+  background:rgba(139,92,246,.09);border:1px dashed rgba(167,139,250,.35)}
+.pc-selbar b{color:var(--rose);font-family:var(--latin);font-style:italic;font-size:16px;padding:0 3px}
+
+/* ================= 创建合集 ================= */
+.create-card{padding:34px 36px;margin-bottom:56px;position:relative;overflow:hidden}
+.create-card::before{content:"";position:absolute;top:-60px;right:-60px;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,rgba(240,171,252,.16),transparent 70%);pointer-events:none}
+.cc-grid{display:grid;grid-template-columns:1.1fr 1.4fr auto;gap:16px;align-items:end;margin-top:20px}
+@media(max-width:860px){.cc-grid{grid-template-columns:1fr}}
+.cc-label{display:block;font-size:12px;letter-spacing:.2em;color:var(--lavender);margin-bottom:8px}
+textarea.field{resize:vertical;min-height:44px;max-height:110px;font-family:var(--sans)}
+
+/* ================= 图片集展示 ================= */
+.coll-zone{margin-top:10px}
+.coll-empty{padding:46px 20px;text-align:center;color:var(--ink-faint);font-size:13.5px;
+  border:1.5px dashed rgba(167,139,250,.28);border-radius:22px}
+.coll{margin-bottom:64px;overflow:hidden}
+.coll-cover{position:relative;display:grid;grid-template-columns:1.25fr .95fr;gap:0;min-height:250px;
+  background:linear-gradient(125deg,rgba(139,92,246,.22),rgba(96,165,250,.13) 55%,rgba(240,171,252,.18));
+  border-bottom:1px solid var(--glass-brd)}
+@media(max-width:760px){.coll-cover{grid-template-columns:1fr}}
+.cv-info{padding:38px 40px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+.cv-kicker{font-family:var(--latin);font-style:italic;font-size:12px;letter-spacing:.34em;color:var(--rose);text-transform:uppercase}
+.cv-info h3{font-family:var(--disp);font-size:clamp(24px,3.4vw,36px);font-weight:400;color:#f6f2ff;
+  letter-spacing:.1em;margin:12px 0 10px;text-shadow:0 0 26px rgba(139,92,246,.6)}
+.cv-info .cv-desc{font-size:13.5px;color:var(--ink-dim);max-width:420px}
+.cv-meta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.cv-photo{position:relative;display:flex;align-items:center;justify-content:center;padding:26px}
+.cv-photo .polaroid{position:relative;background:#f7f3ff;padding:10px 10px 34px;border-radius:8px;
+  box-shadow:0 22px 55px -16px rgba(10,6,40,.9);transform:rotate(3deg);transition:transform .5s}
+.cv-photo .polaroid:hover{transform:rotate(0) scale(1.04)}
+.cv-photo .polaroid img{width:min(250px,58vw);aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block}
+.cv-photo .polaroid::after{content:"★ 第一张精选";position:absolute;bottom:8px;left:0;right:0;text-align:center;
+  font-size:11px;color:#8a7fb8;letter-spacing:.2em}
+.cv-spark{position:absolute;font-size:18px;animation:twinkle 3s ease-in-out infinite;color:var(--gold)}
+.coll-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;padding:30px 34px 10px}
+@media(max-width:640px){.coll-cards{grid-template-columns:1fr}}
+.coll-card{border-radius:16px;overflow:hidden;background:rgba(16,14,48,.65);border:1px solid var(--glass-brd);
+  transition:transform .4s,border-color .4s,box-shadow .4s;display:flex;flex-direction:column}
+.coll-card:hover{transform:translateY(-5px);border-color:var(--glass-brd-hi);
+  box-shadow:0 22px 55px -18px rgba(110,70,220,.6)}
+.coll-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.cc-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cc-name{font-size:11px;color:var(--ink-faint);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-text{font-size:13.5px;line-height:1.85;color:#e6e1ff;min-height:52px;border-radius:10px;padding:8px 10px;
+  background:rgba(139,92,246,.08);border:1px solid transparent;outline:none;transition:border .3s,background .3s}
+.cc-text.placeholder{color:var(--ink-faint);font-size:12.5px}
+.cc-text.editing{border-color:var(--glass-brd-hi);background:rgba(139,92,246,.16);cursor:text}
+.cc-text.editing:focus{border-color:var(--rose)}
+.cc-actions{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.cc-caret::after{content:"▌";color:var(--rose);animation:twinkle .9s steps(2) infinite}
+.coll-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:22px 34px 30px}
+.coll-actions .ca-note{font-size:12px;color:var(--ink-faint)}
+
+/* ================= 移动端（手机竖屏形态） ================= */
+@media(max-width:600px){
+  .pool-card{padding:20px 16px;margin-bottom:34px}
+  .pool-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+  .pool-item .pi-name{font-size:9px;padding:4px 6px}
+  .create-card{padding:24px 18px;margin-bottom:40px}
+  .coll-cover{min-height:210px}
+  .cv-info{padding:26px 20px}
+  .cv-photo{padding:18px}
+  .cv-photo .polaroid img{width:min(220px,62vw)}
+  .coll-cards{padding:20px 16px 8px;gap:16px}
+  .coll-actions{padding:18px 16px 26px}
+}
+</style>
+</head>
+<body data-page="gallery">
+<header id="site-nav"></header>
+
+<main>
+  <!-- 页头 -->
+  <div class="page-head">
+    <div class="wrap">
+      <div class="page-art reveal">
+        <svg viewBox="0 0 220 150" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ga-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9b8ff"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+            <linearGradient id="ga-p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+            <linearGradient id="ga-p2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0abfc"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+            <linearGradient id="ga-p3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+          </defs>
+          <g class="a-f1"><g transform="rotate(-9 60 84)">
+            <rect x="24" y="30" width="72" height="90" rx="6" fill="#f6f2ff" stroke="rgba(201,184,255,.55)" stroke-width="2"/>
+            <rect x="31" y="37" width="58" height="56" rx="3" fill="url(#ga-p1)"/>
+            <circle cx="44" cy="50" r="5" fill="rgba(255,255,255,.75)"/>
+            <path d="M40 74 l8 7 14 -12" stroke="#8a7fb8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g></g>
+          <g class="a-f2"><g transform="rotate(7 158 80)">
+            <rect x="122" y="26" width="72" height="90" rx="6" fill="#f6f2ff" stroke="rgba(201,184,255,.55)" stroke-width="2"/>
+            <rect x="129" y="33" width="58" height="56" rx="3" fill="url(#ga-p2)"/>
+            <circle cx="142" cy="46" r="5" fill="rgba(255,255,255,.75)"/>
+            <path d="M138 70 l8 7 14 -12" stroke="#8a7fb8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g></g>
+          <g class="a-f3"><g transform="rotate(-3 110 92)">
+            <rect x="74" y="42" width="72" height="90" rx="6" fill="#fff" stroke="url(#ga-g)" stroke-width="2.2"/>
+            <rect x="81" y="49" width="58" height="56" rx="3" fill="url(#ga-p3)"/>
+            <circle cx="94" cy="62" r="5" fill="rgba(255,255,255,.75)"/>
+            <path d="M90 86 l8 7 14 -12" stroke="#8a7fb8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g></g>
+          <circle cx="18" cy="26" r="2.4" fill="#ffd9a0" class="a-spark"/>
+          <circle cx="206" cy="30" r="2.2" fill="#f0abfc" class="a-spark2"/>
+          <circle cx="196" cy="122" r="2" fill="#60a5fa" class="a-spark"/>
+        </svg>
+      </div>
+      <span class="hero-badge reveal"><span class="dot"></span>Collection · 图片集</span>
+      <h2 class="title reveal d1">把收藏变成作品</h2>
+      <p class="sub reveal d2" style="margin:0 auto">从照片池里挑出心动的瞬间，AI 为每张照片写下一句配文，一键导出一份可以分享的「图片集」网页。</p>
+      <div class="divider reveal d3">✦ ✦ ✦</div>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-bottom:80px">
+    <!-- ① 照片池 -->
+    <section class="glass pool-card reveal">
+      <div class="pc-head">
+        <b><span class="pc-ic">🖼️</span>照片池</b>
+        <div class="pc-tools">
+          <span class="pc-count" id="pool-count"></span>
+          <button class="btn-mini" id="btn-clear">清空选择</button>
+          <button class="btn-mini on" id="btn-more">上传照片</button>
+        </div>
+      </div>
+      <p class="pc-sub">点击照片即可选中 / 取消，选中后会亮起粉色描边。</p>
+      <div class="pool-grid" id="pool-grid"></div>
+      <div class="pc-selbar">
+        <span>已选 <b id="sel-count">0</b> 张照片，接下来给它们一个主题吧</span>
+        <span style="font-family:var(--latin);font-style:italic;color:var(--lavender)">selected · <span id="sel-count2">0</span></span>
+      </div>
+      <input type="file" id="file-input" accept="image/*" multiple hidden>
+    </section>
+
+    <!-- ② 创建合集 -->
+    <section class="glass create-card reveal">
+      <span class="kicker">Step · Create</span>
+      <h2 class="title" style="font-size:clamp(22px,3vw,30px)">给这组照片起一个名字</h2>
+      <div class="cc-grid">
+        <div>
+          <label class="cc-label" for="coll-name">合集主题 *</label>
+          <input class="field" id="coll-name" placeholder="十一月的心动碎片" maxlength="20">
+        </div>
+        <div>
+          <label class="cc-label" for="coll-desc">一句话主题描述（可选）</label>
+          <textarea class="field" id="coll-desc" rows="1" placeholder="例：记录银杏落下来的那两周"></textarea>
+        </div>
+        <div>
+          <button class="btn-main" id="btn-create">生成图片集 ✦</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 图片集展示 -->
+    <div class="coll-zone" id="coll-zone"></div>
+  </div>
+
+  <!-- 页间导航 -->
+  <div class="page-nav">
+    <a href="knowledge.html"><div class="pn-label">← Back</div><div class="pn-title">AI 知识库 · 赛博显微镜</div></a>
+    <a class="next" href="showcase.html"><div class="pn-label">Next →</div><div class="pn-title">作品展示网站 · 一键生成</div></a>
+  </div>
+</main>
+
+<footer>
+  <p>拾相 · AI 智能相册管家 — 图片集</p>
+  <p class="latin">Collect · Caption · Publish</p>
+</footer>
+
+<script src="assets/app.js"></script>
+<script src="assets/ai.js"></script>
+<script src="assets/assistant.js"></script>
+<script>
+(function(){
+  XIANG.init('gallery');
+
+  const LS_COLL='xiang_collections_v1';          // 合集持久化 key
+  const poolGrid=document.getElementById('pool-grid');
+  const collZone=document.getElementById('coll-zone');
+  const fileInput=document.getElementById('file-input');
+  let photos=XIANG.loadPhotos();                 // 全量照片
+  const selected=new Set();                      // 当前勾选的照片 id
+  let collections=loadCollections();             // 已保存合集
+  let typingKey=null;                            // 正在打字的卡片标识，防止并发
+
+  /* ================= 工具 ================= */
+  const $=(s,el=document)=>el.querySelector(s);
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ri=n=>Math.floor(Math.random()*n);
+  const today=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;};
+  // 取多行文本的第一非空行（AI 配文只保留一句）
+  const firstLine=t=>{for(const s of String(t||'').split('\n')){const v=s.trim();if(v)return v;}return '';};
+
+  function loadCollections(){
+    try{const raw=localStorage.getItem(LS_COLL);const arr=JSON.parse(raw||'null');
+      if(Array.isArray(arr)){
+        // 丢弃历史遗留的内置示例照片；清空后的合集一并移除
+        return arr.map(c=>({...c,photos:(c.photos||[]).filter(p=>p&&p.src!=='demo')}))
+          .filter(c=>c.photos.length);
+      }}catch(e){}
+    return [];
+  }
+  function saveCollections(){
+    try{localStorage.setItem(LS_COLL,JSON.stringify(collections));}catch(e){}
+  }
+
+  /* ================= AI 配文模板库 ================= */
+  const CAPS={
+    life:['{tag}的这一天，连风都变得温柔。','把{tag}夹进日记里，十一月就有了形状。','生活给的糖，藏在{tag}里。','宇宙浪漫掉落的碎屑：{tag}。','按下快门的第 {n} 秒，{tag}刚好路过。','{tag} · 晚风把心事吹成了泡泡。'],
+    study:['和{tag}搏斗的第 {n} 个夜晚，台灯是最好的观众。','{tag}：看不懂，但先收藏了再说。','知识正以照片的形式入侵我的相册。','今天的{tag}，是通往梦想的第 3.5 级台阶。','把{tag}存档——未来的我会感谢现在的我。'],
+    research:['{tag}出结果的那一刻，整个实验室都在发光。','显微镜下的宇宙，比星河更近一点。','第 {n} 次记录：{tag}，科学与运气各占一半。','{tag}——数据不会说谎，但偶尔会迟到。'],
+    junk:['据说这是废片，可我觉得它只是睡着的艺术。','{tag}：连模糊都很可爱。','删除键犹豫了 0.3 秒，于是它留了下来。'],
+    other:['{tag}：一段还没命名的时光。','照片在这里停靠，故事下次再讲。','{tag} · 像一封没有署名的信。'],
+  };
+  // 命中关键词时追加更有情境感的句子
+  const KW_CAPS=[
+    {re:/银杏|落叶|十一月/,pool:['银杏道落满十一月的信，每一片都写着「慢慢来」。','十一月的风把银杏叶折成了小船，漂向冬天。']},
+    {re:/食堂|晚餐/,pool:['二食堂的晚餐，是平凡日子里的热乎奖励。','碳水快乐即正义 · 今日份幸福已到账。']},
+    {re:/自拍|早八/,pool:['早八人的一分钟妆容，值得被郑重记录。','黑眼圈是勤奋的勋章（我骗自己的）。']},
+    {re:/手办|书桌|夜读|阅读/,pool:['书桌一角的小宇宙，陪我熬过每一个 deadline。','台灯下的第 {n} 页，是今天最后的浪漫。']},
+    {re:/电泳|凝胶|细胞|实验/,pool:['等待条带出现的十分钟，比等对象回消息还煎熬。']},
+    {re:/聊天|截图/,pool:['深夜群聊，是当代大学生的睡前来信。']},
+  ];
+  function genCaption(p){
+    const tag=(p.tags&&p.tags.length?p.tags[ri(p.tags.length)]:p.name.replace(/\.[a-z]+$/i,''));
+    let pool=[...(CAPS[p.cat]||CAPS.other)];
+    KW_CAPS.forEach(k=>{ if(k.re.test(p.name+' '+(p.tags||[]).join(' '))) pool=pool.concat(k.pool); });
+    return pool[ri(pool.length)]
+      .replace('{tag}',tag.length>8?'某个瞬间':tag)
+      .replace('{n}',String(2+ri(28)));
+  }
+
+  /* ================= 照片池渲染 ================= */
+  function renderPool(){
+    poolGrid.innerHTML='';
+    if(!photos.length){
+      poolGrid.innerHTML='<p class="pc-sub" style="padding:10px 2px">照片池还是空的 · 点击右上角「上传照片」添加你自己的照片</p>';
+    }
+    photos.forEach(p=>{
+      const el=document.createElement('div');
+      el.className='pool-item'+(selected.has(p.id)?' sel':'');
+      el.innerHTML=`<img src="${p.url}" alt="${esc(p.name)}" loading="lazy">
+        <span class="pi-check">${selected.has(p.id)?'✓':''}</span>
+        <div class="pi-name" title="${esc(p.name)}">${esc(p.name)}</div>`;
+      el.onclick=()=>{
+        selected.has(p.id)?selected.delete(p.id):selected.add(p.id);
+        el.classList.toggle('sel');
+        $('.pi-check',el).textContent=selected.has(p.id)?'✓':'';
+        updateSelBar();
+      };
+      poolGrid.appendChild(el);
+    });
+    document.getElementById('pool-count').textContent=`pool · ${photos.length} photos`;
+    updateSelBar();
+  }
+  function updateSelBar(){
+    document.getElementById('sel-count').textContent=selected.size;
+    document.getElementById('sel-count2').textContent=selected.size;
+  }
+
+  /* ================= 上传更多 ================= */
+  XIANG.bindUpload(document.getElementById('btn-more'), fileInput);
+  document.getElementById('btn-more').onclick=()=>fileInput.click();
+  fileInput.onchange=e=>{
+    XIANG.readFiles(e.target.files,async arr=>{
+      if(!arr.length){XIANG.toast('未检测到图片文件');return;}
+      const list=await XIANG.preScreen(arr);
+      const blur=list.filter(p=>p.local.flag==='blurry').length;
+      const dup=list.filter(p=>p.local.flag==='duplicate').length;
+      list.forEach(p=>{p.cat=XIANG.classify(p);p.tags=['新导入'];p.junk=(p.local.flag==='blurry'||p.local.flag==='duplicate');photos.push(p);});
+      XIANG.savePhotos(photos);
+      renderPool();
+      XIANG.toast(`本地预筛完成 · 模糊 ${blur} · 重复 ${dup} · 已加入 ${list.length} 张`);
+    });
+    fileInput.value='';
+  };
+  document.getElementById('btn-clear').onclick=()=>{
+    selected.clear();renderPool();XIANG.toast('已清空选择');
+  };
+
+  /* ================= 创建合集 ================= */
+  document.getElementById('btn-create').onclick=()=>{
+    const name=document.getElementById('coll-name').value.trim();
+    if(!name){XIANG.toast('先给合集起一个名字吧～');document.getElementById('coll-name').focus();return;}
+    if(!selected.size){XIANG.toast('请先在照片池中点选至少 1 张照片');return;}
+    // 快照所选照片（含已生成的配文也一并带入，若同照片此前出现过）
+    const snap=photos.filter(p=>selected.has(p.id))
+      .map(p=>({id:p.id,name:p.name,cat:p.cat,url:p.url,tags:(p.tags||[]).slice(),src:p.src}));
+    const coll={id:'c'+Date.now(),name,desc:document.getElementById('coll-desc').value.trim(),
+      date:today(),coverId:snap[0].id,photos:snap,caps:{}};
+    collections.unshift(coll);
+    saveCollections();
+    renderCollections();
+    document.getElementById('coll-name').value='';document.getElementById('coll-desc').value='';
+    selected.clear();renderPool();
+    setTimeout(()=>{const t=$(`.coll[data-cid="${coll.id}"]`);t&&t.scrollIntoView({behavior:'smooth'});},120);
+    XIANG.toast(`✦ 图片集「${name}」已生成，去为照片写配文吧`);
+  };
+
+  /* ================= 合集渲染 ================= */
+  function renderCollections(){
+    collZone.innerHTML='';
+    if(!collections.length){
+      collZone.innerHTML=`<div class="coll-empty">还没有图片集 · 在上方挑选照片并输入主题，点击「生成图片集 ✦」<br>
+        <span style="font-size:12px">生成后可逐张 AI 配文、手动改写，并一键导出为可分享的网页文件</span></div>`;
+      return;
+    }
+    collections.forEach(coll=>collZone.appendChild(buildCollEl(coll)));
+  }
+
+  function buildCollEl(coll){
+    const cover=(coll.photos.find(p=>p.id===coll.coverId)||coll.photos[0]);
+    const el=document.createElement('section');
+    el.className='coll glass reveal in';
+    el.dataset.cid=coll.id;
+    el.innerHTML=`
+      <div class="coll-cover">
+        <div class="cv-info">
+          <span class="cv-kicker">Collection · 图片集</span>
+          <h3>${esc(coll.name)}</h3>
+          ${coll.desc?`<p class="cv-desc">${esc(coll.desc)}</p>`:''}
+          <div class="cv-meta">
+            <span class="chip">📅 ${esc(coll.date)}</span>
+            <span class="chip">🖼️ ${coll.photos.length} 张</span>
+            <span class="chip">✍️ AI 配文 × ${Object.keys(coll.caps).length}</span>
+          </div>
+          <span class="cv-spark" style="top:20px;left:34px">✦</span>
+          <span class="cv-spark" style="bottom:18px;right:24%;animation-delay:1.2s">✧</span>
+        </div>
+        <div class="cv-photo">
+          <div class="polaroid"><img src="${cover.url}" alt="${esc(cover.name)}"></div>
+          <span class="cv-spark" style="top:10px;right:30px;animation-delay:.6s">✦</span>
+        </div>
+      </div>
+      <div class="coll-cards">
+        ${coll.photos.map(p=>{
+          const cap=coll.caps[p.id]||'';
+          return `<div class="coll-card" data-pid="${p.id}">
+            <img src="${p.url}" alt="${esc(p.name)}" loading="lazy">
+            <div class="cc-body">
+              <div class="cc-name" title="${esc(p.name)}">📷 ${esc(p.name)}</div>
+              <span class="tagchip cc-badge" style="display:none"></span><!-- 配文来源徽章：生成后显示 -->
+              <p class="cc-text ${cap?'':'placeholder'}">${cap?esc(cap):'还没有配文 · 点击下方「✦ AI 配文」，让 AI 为这张照片写一句话'}</p>
+              <div class="cc-actions">
+                <button class="btn-mini cc-ai">✦ AI 配文</button>
+                <button class="btn-mini cc-edit">✎ 编辑配文</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="coll-actions">
+        <button class="btn-main ca-html">⬇ 导出图片集（HTML 文件）</button>
+        <button class="btn-ghost ca-json">导出 JSON</button>
+        <button class="btn-mini ca-del">🗑 删除合集</button>
+        <span class="ca-note">导出的 HTML 为独立浅色文档，含全部配文与图片，可直接分享</span>
+      </div>`;
+
+    /* ---- 单卡：AI 配文 / 编辑 ---- */
+    el.querySelectorAll('.coll-card').forEach(card=>{
+      const pid=card.dataset.pid;
+      const p=coll.photos.find(x=>x.id===pid);
+      const textEl=$('.cc-text',card);
+      const aiBtn=$('.cc-ai',card);
+      const badgeEl=$('.cc-badge',card);        // 配文来源徽章（仅在使用网关结果时显示）
+      if(coll.caps[pid]) aiBtn.textContent='↻ 换一句';
+
+      aiBtn.onclick=async()=>{
+        const key=coll.id+'/'+pid;
+        if(typingKey===key)return;
+        typingKey=key;aiBtn.disabled=true;
+        badgeEl.style.display='none';           // 新一轮生成前先隐藏旧徽章
+        let text='';
+        try{
+          // 走中央大模型网关：caption 模块（照片名 + 标签 + 照片本体）
+          const r=await XIANG.AI.chat('caption',{context:{name:p.name,tags:p.tags||[]},images:[p.url]});
+          if(r.ok&&r.text){
+            text=firstLine(r.text);             // 多行回复取第一非空行
+            const b=XIANG.AI.badge(r);
+            if(b){badgeEl.textContent=b;badgeEl.style.display='';}
+          }
+          if(r.fallback===true)XIANG.toast('⚠ 大模型调用失败，本次已回退到内置体验模型');
+        }catch(e){/* 网络异常等：静默回退本地模板池，不中断页面 */}
+        if(!text)text=genCaption(p);            // ok:false / 空文本 / 异常 → 本地模板池
+        coll.caps[pid]=text;saveCollections();
+        textEl.classList.remove('placeholder');
+        textEl.classList.add('cc-caret');
+        XIANG.typewriter(textEl,text,26,()=>{
+          textEl.classList.remove('cc-caret');
+          aiBtn.disabled=false;aiBtn.textContent='↻ 换一句';typingKey=null;
+        });
+      };
+      $('.cc-edit',card).onclick=()=>{
+        if(textEl.classList.contains('editing')){textEl.blur();return;}
+        if(typingKey===coll.id+'/'+pid){XIANG.toast('AI 正在打字，稍等一下～');return;}
+        textEl.classList.remove('placeholder');
+        if(!textEl.textContent.trim())textEl.textContent='';
+        textEl.setAttribute('contenteditable','true');textEl.classList.add('editing');textEl.focus();
+        $('.cc-edit',card).textContent='✓ 完成编辑';
+      };
+      textEl.addEventListener('blur',()=>{
+        if(!textEl.classList.contains('editing'))return;
+        const v=textEl.textContent.trim();
+        if(v){coll.caps[pid]=v;}else{delete coll.caps[pid];}
+        saveCollections();
+        textEl.contentEditable='false';textEl.classList.remove('editing');
+        if(!v){textEl.classList.add('placeholder');textEl.textContent='还没有配文 · 点击下方「✦ AI 配文」，让 AI 为这张照片写一句话';}
+        $('.cc-edit',card).textContent='✎ 编辑配文';
+        if(coll.caps[pid])aiBtn.textContent='↻ 换一句';
+        XIANG.toast('✦ 配文已保存');
+      });
+      textEl.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ev.preventDefault();textEl.blur();} });
+    });
+
+    /* ---- 导出 HTML ---- */
+    $('.ca-html',el).onclick=()=>{
+      XIANG.download(`拾相图片集-${coll.name}.html`,buildExportHTML(coll));
+      XIANG.toast('✦ 图片集网页已导出，快去分享吧');
+    };
+    /* ---- 导出 JSON ---- */
+    $('.ca-json',el).onclick=()=>{
+      XIANG.download(`拾相图片集-${coll.name}.json`,JSON.stringify(coll,null,2));
+      XIANG.toast('✦ JSON 数据已导出');
+    };
+    /* ---- 删除 ---- */
+    $('.ca-del',el).onclick=()=>{
+      const m=XIANG.modal(`<h3>删除图片集「${esc(coll.name)}」？</h3>
+        <p>删除后无法恢复（导出的文件不受影响）。</p>
+        <div class="m-actions">
+          <button class="btn-ghost" id="m-cancel">再想想</button>
+          <button class="btn-main" id="m-ok">确认删除</button>
+        </div>`);
+      $('#m-cancel',m).onclick=()=>m.remove();
+      $('#m-ok',m).onclick=()=>{
+        collections=collections.filter(c=>c.id!==coll.id);
+        saveCollections();renderCollections();m.remove();
+        XIANG.toast('图片集已删除');
+      };
+    };
+    return el;
+  }
+
+  /* ================= 导出浅色 HTML 文档 ================= */
+  function buildExportHTML(coll){
+    const cover=(coll.photos.find(p=>p.id===coll.coverId)||coll.photos[0]);
+    const cards=coll.photos.map((p,i)=>{
+      const cap=coll.caps[p.id]||'（这张照片还没有配文）';
+      return `<figure class="pic" style="animation-delay:${i*.08}s">
+        <div class="pic-img"><img src="${p.url}" alt="${esc(p.name)}"></div>
+        <figcaption>
+          <span class="pic-name">${esc(p.name)}</span>
+          <p class="pic-cap">${esc(cap)}</p>
+        </figcaption>
+      </figure>`;}).join('\n');
+    return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾相图片集 · ${esc(coll.name)}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#faf6ef;color:#3a3352;font-family:'Noto Serif SC','Songti SC',serif;line-height:1.9;padding:56px 20px 80px}
+.paper{max-width:820px;margin:0 auto}
+.cover{background:linear-gradient(135deg,#efe7ff,#fdeff9 60%,#e7f0ff);border-radius:26px;padding:52px 44px;
+  box-shadow:0 24px 60px -24px rgba(120,80,220,.35);position:relative;overflow:hidden;margin-bottom:52px}
+.cover::before{content:"✦";position:absolute;top:24px;right:34px;font-size:30px;color:#c9a6ff;opacity:.8}
+.cover::after{content:"✧";position:absolute;bottom:26px;left:40px;font-size:20px;color:#f0abfc;opacity:.7}
+.cover .k{font-size:12px;letter-spacing:.4em;color:#a88ae0;text-transform:uppercase;font-family:Georgia,serif}
+.cover h1{font-size:clamp(28px,5vw,42px);margin:14px 0 8px;color:#4a3a78;letter-spacing:.06em}
+.cover .d{font-size:15px;color:#7a6f9a}
+.cover .m{margin-top:16px;font-size:13px;color:#9a8fb8;letter-spacing:.1em}
+.cover .cvimg{margin-top:28px;width:min(340px,100%);border-radius:12px;box-shadow:0 16px 40px -14px rgba(80,60,160,.5);
+  transform:rotate(-1.5deg);display:block}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px}
+.pic{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 16px 44px -20px rgba(120,90,200,.35);
+  opacity:0;transform:translateY(20px);animation:pin .7s ease forwards}
+@keyframes pin{to{opacity:1;transform:none}}
+.pic-img img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+figcaption{padding:18px 20px 22px}
+.pic-name{font-size:11px;color:#a49cc4;letter-spacing:.08em}
+.pic-cap{margin-top:8px;font-size:15px;color:#4a4162;font-style:italic}
+.pic-cap::before{content:"「";color:#c9a6ff}.pic-cap::after{content:"」";color:#c9a6ff}
+.foot{margin-top:56px;text-align:center;font-size:12px;color:#a49cc4;letter-spacing:.2em}
+.foot b{color:#8a6fd0}
+@media(max-width:560px){.pics{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="paper">
+  <header class="cover">
+    <div class="k">Shi Xiang · Collection</div>
+    <h1>${esc(coll.name)}</h1>
+    ${coll.desc?`<div class="d">${esc(coll.desc)}</div>`:''}
+    <div class="m">${esc(coll.date)} · ${coll.photos.length} 张 · 由 拾相 AI 智能相册管家 生成</div>
+    <img class="cvimg" src="${cover.url}" alt="封面">
+  </header>
+  <div class="pics">
+${cards}
+  </div>
+  <div class="foot">— 拾相 · AI 智能相册管家 —<br><b>每一张照片，都值得一句配文</b></div>
+</div>
+</body>
+</html>`;
+  }
+
+  /* ================= 启动 ================= */
+  renderPool();
+  renderCollections();
+})();
+</script>
+</body>
+</html>
